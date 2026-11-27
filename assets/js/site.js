@@ -112,7 +112,7 @@ function buildChrome() {
       <header class="site-header">
         <div class="container header-inner">
           <a href="index.html" class="brand" aria-label="Aaron Angel Netto, home">${BRAND_HTML}</a>
-          <!-- The "light mode" switch. Spoiler: it never works (see setupLightModeEgg) -->
+          <!-- The "light mode" switch. It refuses a few times first (see setupLightModeEgg) -->
           <button class="theme-toggle" type="button" role="switch" aria-checked="false"
                   data-i18n-attr="aria-label:egg.label" aria-label="Light mode">
             <span class="tt-sun" aria-hidden="true">${icon('sun')}</span>
@@ -122,6 +122,8 @@ function buildChrome() {
             <span data-i18n="egg.1">No, we don't like to blind ourselves.</span>
             <span data-i18n="egg.2">Really? You want to get flashbanged with light mode?</span>
             <span data-i18n="egg.3">Nope. I won't allow it.</span>
+            <span data-i18n="egg.4">You sure you want to blind yourself?</span>
+            <span data-i18n="egg.blind">Yo, you chose to blind yourself.</span>
             <span data-i18n="egg.end">That's it, folks!</span>
           </div>
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
@@ -562,6 +564,15 @@ function setupSparks() {
   if (reducedMotion) return;
   $$('canvas.sparks').forEach(canvas => {
     const ctx = canvas.getContext('2d');
+    // spark colours follow the theme (light mode makes them blue)
+    let sparkRGB, sparkGlow;
+    const readColours = () => {
+      const css = getComputedStyle(canvas);
+      sparkRGB = css.getPropertyValue('--spark-rgb').trim() || '255, 165, 82';
+      sparkGlow = css.getPropertyValue('--spark-glow-rgb').trim() || '255, 110, 20';
+    };
+    readColours();
+    document.addEventListener('themechange', readColours);
     const count = Number(canvas.dataset.count) || 28;
     let w = 0, h = 0, running = false, sparks = [];
 
@@ -590,8 +601,8 @@ function setupSparks() {
         const alpha = 0.35 + Math.sin(s.life) * 0.3;    // gentle flicker
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 165, 82, ${alpha})`;
-        ctx.shadowColor = 'rgba(255, 110, 20, 0.9)';
+        ctx.fillStyle = `rgba(${sparkRGB}, ${alpha})`;
+        ctx.shadowColor = `rgba(${sparkGlow}, 0.9)`;
         ctx.shadowBlur = 8;
         ctx.fill();
       });
@@ -752,16 +763,48 @@ function musicSVG() {
 
 
 // ===================== 6c. EASTER EGG: "LIGHT MODE" =====================
-// The switch in the header pretends to turn on light mode. It never does.
+// The switch in the header refuses to turn on light mode... for a while.
 //   1st try: the knob slides over, gets yanked back   -> line egg.1
 //   2nd try: same, plus a faint "flashbang"           -> line egg.2
-//   3rd try and after: the switch just shakes "no"    -> line egg.3
-// The count lives in sessionStorage, so a new visit starts the joke again.
-// The lines themselves are in the i18n files (egg.1, egg.2, egg.3).
+//   3rd try: the switch shakes its head "no"          -> line egg.3
+//   4th try: one last warning                         -> line egg.4
+//   5th try: fine. Light mode (sky blue & grey-white) switches on, and a pixel
+//            cat in the middle of the screen says egg.blind, then turns to dust.
+// Going back to dark is one click. Turning light mode on again means going
+// through the whole joke again (the old Easter egg always stays). The tries are
+// counted in sessionStorage. The chosen mode carries over between pages during
+// a visit (sessionStorage), but every new visit starts in dark mode.
+// The lines themselves are in the i18n files (egg.1 ... egg.4, egg.blind).
+// The colours for light mode are in site.css section 30.
+
+
+const isLight = () => document.documentElement.dataset.theme === 'light';
+
+// The browser bar colour on phones follows the mode (the guitar page stays dark)
+function syncThemeColor() {
+  const meta = $('meta[name="theme-color"]');
+  if (!meta) return;
+  if (!meta.dataset.dark) meta.dataset.dark = meta.content;
+  meta.content = isLight() && !document.body.classList.contains('theme-guitar') ? '#e9edf1' : meta.dataset.dark;
+}
+
+function setTheme(light) {
+  const root = document.documentElement;
+  root.classList.add('theme-switching');            // colours fade over instead of snapping
+  if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  sessionSet('theme', light ? 'light' : 'dark');    // kept while browsing; a new visit always starts dark
+  syncThemeColor();
+  document.dispatchEvent(new Event('themechange')); // sparks and snow pick up the new colours
+  setTimeout(() => root.classList.remove('theme-switching'), 600);
+  if (light) blindCat();
+}
 
 function setupLightModeEgg() {
   const toggle = $('.theme-toggle');
   if (!toggle) return;
+  const sync = () => toggle.setAttribute('aria-checked', String(isLight()));
+  sync();
+  syncThemeColor();
 
   // The little message box (role="status" so screen readers read it out too)
   const toast = document.createElement('div');
@@ -774,13 +817,30 @@ function setupLightModeEgg() {
   let resetTimer = 0;
 
   toggle.addEventListener('click', () => {
-    const tries = Math.min((Number(sessionGet('lightModeTries')) || 0) + 1, 3);
+    // Going back to dark is always allowed, straight away
+    if (isLight()) {
+      setTheme(false);
+      sync();
+      return;
+    }
+
+    const tries = (Number(sessionGet('lightModeTries')) || 0) + 1;
     sessionSet('lightModeTries', String(tries));
+
+    // 5th try: they really want it. The count starts over, so the whole joke
+    // plays again the next time someone tries to turn light mode on.
+    if (tries >= 5) {
+      sessionSet('lightModeTries', '0');
+      toast.classList.remove('show');
+      setTheme(true);
+      sync();
+      return;
+    }
 
     // Restart the animation: remove the classes, force the browser to notice, add again
     toggle.classList.remove('is-trying', 'is-refusing');
     void toggle.offsetWidth;
-    toggle.classList.add(tries < 3 ? 'is-trying' : 'is-refusing');
+    toggle.classList.add(tries === 3 ? 'is-refusing' : 'is-trying');
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => toggle.classList.remove('is-trying', 'is-refusing'), 1000);
 
@@ -798,6 +858,238 @@ function setupLightModeEgg() {
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => toast.classList.remove('show'), 3800);
   });
+}
+
+// ---- The cat that turns to dust ----
+// A big pixel-art "flashbanged" white cat (the wide-eyed, over-exposed cat meme)
+// pops up in the middle of the screen with a speech bubble, holds for a
+// moment, then breaks into tiny squares that drift up and away, one side
+// first, like dust in the wind.
+//   w = white face   s = soft shadow   o = outline (sky blue, the theme colour)
+//   e = eye rim      k = pupil         c = the little light in each eye
+//   n = nose         x = whiskers      . = empty
+const BLIND_HOLD_MS = 2200;   // how long the cat stays before crumbling
+const BLIND_CAT_PIXELS = [
+  '.....o................o.....',
+  '.....oo..............oo.....',
+  '.....owo............owo.....',
+  '.....owwo..........owwo.....',
+  '.....owswo........owswo.....',
+  '....owsswoooooooooowsswo....',
+  '....owwwwwwwwwwwwwwwwwwo....',
+  '...owwwwwwwwwwwwwwwwwwwwo...',
+  '...owwwwwwwwwwwwwwwwwwwwo...',
+  '..owwwwweewwwwwwwweewwwwwo..',
+  '..owwwweckewwwwwweckewwwwo..',
+  '..owwwwekkewwwwwwekkewwwwo..',
+  '..owwwwweewwwwwwwweewwwwwo..',
+  'xxowwwwwwwwwwwwwwwwwwwwwwoxx',
+  '..owwwwwwwwwwnnwwwwwwwwwwo..',
+  'xxowwwwwwwwwwwwwwwwwwwwwwoxx',
+  '...oswwwwwwwwwwwwwwwwwwso...',
+  '....oswwwwwwwwwwwwwwwwso....',
+  '...owwwwwwwwwwwwwwwwwwwwo...',
+  '..owwwwwwwwwwwwwwwwwwwwwwo..',
+  '..owwwwwwwwwwwwwwwwwwwwwwo..',
+];
+
+function blindCat() {
+  $$('.blind-cat').forEach(c => c.remove());        // never two at once
+  const line = $('.egg-lines [data-i18n="egg.blind"]');
+  const text = line ? line.textContent : 'Yo, you chose to blind yourself.';
+
+  const W = window.innerWidth, H = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'blind-cat';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', text);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  // ---- 1. Paint the cat and the bubble once, on a hidden canvas ----
+  const art = document.createElement('canvas');
+  art.width = canvas.width; art.height = canvas.height;
+  const a = art.getContext('2d', { willReadFrequently: true });
+  a.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const col = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+  const accent = col('--accent', '#1497e0');
+  const colors = {
+    w: '#ffffff', s: '#dbe7f1', o: accent,
+    e: '#5b6672', k: '#151a20', c: '#ffffff',
+    n: '#e9c3c9', x: '#8fa7bb',
+  };
+
+  const cols = BLIND_CAT_PIXELS[0].length, rows = BLIND_CAT_PIXELS.length;
+  const px = Math.max(6, Math.min(22, Math.floor(Math.min(W * 0.86 / cols, H * 0.58 / rows))));  // size of one "pixel": big
+  const catW = cols * px, catH = rows * px;
+  const fs = Math.max(15, Math.min(22, W / 26));
+  a.font = `600 ${fs}px Oxanium, "Segoe UI", sans-serif`;
+  a.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+
+  // wrap the text to fit narrow phones
+  const maxW = Math.min(W - 72, 440);
+  const lines = [];
+  const joiner = text.includes(' ') ? ' ' : '';      // Japanese has no spaces: wrap between characters
+  (joiner ? text.split(' ') : [...text]).forEach(word => {
+    const last = lines[lines.length - 1];
+    if (last && a.measureText(last + joiner + word).width <= maxW) lines[lines.length - 1] = last + joiner + word;
+    else lines.push(word);
+  });
+  const lineH = fs * 1.35;
+  const bubW = Math.max(...lines.map(l => a.measureText(l).width)) + 40;
+  const bubH = lines.length * lineH + 26;
+  const tail = 14, gap = 10;
+  const cx = (W - catW) / 2;
+  const top = (H - (bubH + tail + gap + catH)) / 2;  // bubble + cat, together in the middle of the screen
+  const cy = top + bubH + tail + gap;                // the cat sits under its bubble
+  const bx = (W - bubW) / 2;
+
+  // the bubble
+  a.fillStyle = col('--surface', '#f6f8fa');
+  a.strokeStyle = accent;
+  a.lineWidth = 2;
+  a.beginPath();
+  if (a.roundRect) a.roundRect(bx, top, bubW, bubH, 12); else a.rect(bx, top, bubW, bubH);
+  a.fill();
+  a.stroke();
+  a.beginPath();                                       // the little tail pointing at the cat
+  a.moveTo(W / 2 - 10, top + bubH);
+  a.lineTo(W / 2, top + bubH + tail);
+  a.lineTo(W / 2 + 10, top + bubH);
+  a.fill();
+  a.stroke();
+  a.fillRect(W / 2 - 9, top + bubH - 2, 18, 3);        // hide the bubble's edge where the tail joins
+  a.fillStyle = col('--text', '#0c2238');
+  a.textAlign = 'center';
+  a.textBaseline = 'middle';
+  lines.forEach((l, i) => a.fillText(l, W / 2, top + 13 + lineH * (i + 0.5)));
+
+  // the cat: painted on its own canvas first, then stamped down with a glow
+  // around the outside (like it just looked straight into light mode)
+  const catCanvas = document.createElement('canvas');
+  catCanvas.width = art.width; catCanvas.height = art.height;
+  const k = catCanvas.getContext('2d');
+  k.scale(dpr, dpr);
+  BLIND_CAT_PIXELS.forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      const c = row[x];
+      let run = 1;
+      while (row[x + run] === c) run++;              // one wide block per run of the same colour
+      if (colors[c]) {
+        k.fillStyle = colors[c];
+        k.fillRect(cx + x * px, cy + y * px, run * px, px);
+      }
+      x += run;
+    }
+  });
+  a.save();
+  a.shadowColor = `rgba(${col('--accent-rgb', '20, 151, 224')}, 0.85)`;
+  a.shadowBlur = px * 2.5 * dpr;
+  a.drawImage(catCanvas, 0, 0, W, H);
+  a.restore();
+  a.drawImage(catCanvas, 0, 0, W, H);                // once more on top so the white stays crisp
+
+  const area = { x: Math.min(bx, cx) - px * 3, y: top - 4, w: Math.max(bubW, catW) + px * 6, h: cy + catH + px * 3 - top + 4 };
+  const start = performance.now();
+
+  // People who turn motion off: show it, then simply fade it out
+  if (reducedMotion) {
+    ctx.drawImage(art, 0, 0);
+    setTimeout(() => {
+      canvas.style.transition = 'opacity 0.6s';
+      canvas.style.opacity = '0';
+      setTimeout(() => canvas.remove(), 700);
+    }, BLIND_HOLD_MS);
+    return;
+  }
+
+  // ---- 2. Pop in, then hold ----
+  let dust = null;
+  function frame() {
+    const t = Math.max(0, performance.now() - start);  // never negative (a negative scale would flip the cat)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (t < BLIND_HOLD_MS) {
+      const p = Math.min(t / 320, 1);
+      const s = 1 + 0.12 * Math.sin(p * Math.PI) - (1 - p) * 0.35;   // grows in with a little overshoot
+      ctx.globalAlpha = p;
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(s, s);
+      ctx.translate(-canvas.width / 2, -canvas.height / 2);
+      ctx.drawImage(art, 0, 0);
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    // ---- 3. Turn to dust ----
+    if (!dust) dust = makeDust();
+    const dt = t - BLIND_HOLD_MS;
+    let alive = 0;
+    for (let i = 0; i < dust.count; i++) {
+      const life = (dt - dust.delay[i]) / dust.life[i];   // below 0: still in place, 0..1: blowing away
+      if (life >= 1) continue;
+      alive++;
+      let x = dust.x[i], y = dust.y[i], size = dust.size;
+      if (life > 0) {
+        const e = life * life;
+        x += dust.vx[i] * e * 260 * dpr + Math.sin(life * 6 + i) * 6 * dpr * life;
+        y += dust.vy[i] * e * 200 * dpr;
+        size = dust.size * (1 - life * 0.5);
+        const k = Math.min(life * 1.6, 1);                // the colour fades towards grey dust
+        const r = Math.round(dust.r[i] + (120 - dust.r[i]) * k);
+        const g = Math.round(dust.g[i] + (118 - dust.g[i]) * k);
+        const b = Math.round(dust.b[i] + (112 - dust.b[i]) * k);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${1 - life})`;
+      } else {
+        ctx.fillStyle = `rgb(${dust.r[i]}, ${dust.g[i]}, ${dust.b[i]})`;
+      }
+      ctx.fillRect(x, y, size, size);
+    }
+    if (alive) requestAnimationFrame(frame);
+    else canvas.remove();
+  }
+  requestAnimationFrame(frame);
+
+  // Cut the picture into little squares, each with its own moment to leave
+  function makeDust() {
+    // grain size: small, but never more than ~22,000 grains so it stays smooth on phones
+    const step = Math.round(Math.max(W < 700 ? 3 : 2, Math.ceil(Math.sqrt(area.w * area.h / 22000))) * dpr);
+    const x0 = Math.max(0, Math.floor(area.x * dpr)), y0 = Math.max(0, Math.floor(area.y * dpr));
+    const w = Math.min(art.width - x0, Math.ceil(area.w * dpr)), h = Math.min(art.height - y0, Math.ceil(area.h * dpr));
+    const data = a.getImageData(x0, y0, w, h).data;
+    const list = [];
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const o = (y * w + x) * 4;
+        if (data[o + 3] < 40) continue;
+        list.push([x0 + x, y0 + y, data[o], data[o + 1], data[o + 2], x / w]);
+      }
+    }
+    const count = list.length;
+    const d = {
+      count, size: step,
+      x: new Float32Array(count), y: new Float32Array(count),
+      vx: new Float32Array(count), vy: new Float32Array(count),
+      delay: new Float32Array(count), life: new Float32Array(count),
+      r: new Uint8Array(count), g: new Uint8Array(count), b: new Uint8Array(count),
+    };
+    const rtl = document.documentElement.dir === 'rtl';
+    list.forEach(([x, y, r, g, b, fx], i) => {
+      d.x[i] = x; d.y[i] = y; d.r[i] = r; d.g[i] = g; d.b[i] = b;
+      const side = rtl ? 1 - fx : fx;                    // which side crumbles first
+      d.delay[i] = side * 1100 + Math.random() * 600;
+      d.life[i] = 900 + Math.random() * 700;
+      d.vx[i] = (rtl ? -1 : 1) * (0.3 + Math.random() * 1.2);
+      d.vy[i] = -(0.2 + Math.random() * 1.1);
+    });
+    return d;
+  }
 }
 
 
@@ -1217,6 +1509,10 @@ function letItSnow() {
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, flakes = [];
+  // flake colour follows the theme (pale blue in light mode, so it still shows)
+  const readSnow = () => getComputedStyle(canvas).getPropertyValue('--snow-rgb').trim() || '255, 255, 255';
+  let snowRGB = readSnow();
+  document.addEventListener('themechange', () => { snowRGB = readSnow(); });
 
   function size() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -1247,7 +1543,7 @@ function letItSnow() {
         if (f.y > h + 10) flakes[i] = newFlake(false);
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.fillStyle = `rgba(${snowRGB}, ${f.alpha})`;
         ctx.fill();
       });
     }

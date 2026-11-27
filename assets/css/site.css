@@ -1909,3 +1909,93 @@ h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: 0.04em; }
 .bike-head .nick { font-size: clamp(2.6rem, 6.5vw, 4rem); }
 .song-title { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 @media (max-width: 380px) { h1 { font-size: 2rem; } .page-hero h1 { font-size: 1.8rem; } }
+
+/* ===================== 30. LIGHT MODE: SKY BLUE & SOFT GREY-WHITE =====================
+   Only when light mode is on (<html data-theme="light">). You unlock it with the
+   switch in the header after the "light mode" Easter egg has finished
+   refusing (see site.js → setupLightModeEgg). It carries over between pages during a visit; every new visit starts dark.
+   The guitar page keeps its own black, purple & gold either way.
+   All the colours above are variables, so most of the work is new values here. */
+html[data-theme="light"] {
+  --bg: #e9edf1;               /* soft grey-white with a hint of blue */
+  --surface: #f6f8fa;          /* cards: a touch lighter than the page */
+  --surface-2: #e0e8ef;        /* raised bits inside cards */
+  --line: #bcd6ea;             /* pale sky hairlines */
+  --accent: #1497e0;           /* sky blue */
+  --accent-light: #0a7cc0;     /* hover / highlights: a deeper blue so it reads on light grey */
+  --text: #0c2238;             /* deep navy */
+  --muted: #4b6378;            /* blue-grey secondary text */
+  --accent-rgb: 20, 151, 224;
+  --accent-light-rgb: 86, 190, 245;
+  --line-rgb: 188, 214, 234;
+  --rivet-hi: #d3e3ef;
+  --rivet-lo: #9cc4e0;
+  --spot-core-rgb: 186, 230, 255;
+  --glow: 0 18px 48px -20px rgba(var(--accent-rgb), 0.45);
+  --rivet: radial-gradient(circle, var(--rivet-hi) 0 1.2px, var(--rivet-lo) 1.6px 3px, transparent 3.4px);
+  --rivets:
+    var(--rivet) 6px 6px / 12px 12px no-repeat,
+    var(--rivet) calc(100% - 6px) 6px / 12px 12px no-repeat,
+    var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
+    var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
+  /* canvas colours (read by site.js): grinder sparks and Christmas snow */
+  --spark-rgb: 56, 168, 235;
+  --spark-glow-rgb: 20, 151, 224;
+  --snow-rgb: 120, 175, 215;
+  color-scheme: light;
+}
+html[data-theme="light"] .theme-guitar { --spark-rgb: 201, 139, 255; --spark-glow-rgb: 139, 61, 255; --snow-rgb: 255, 255, 255; color-scheme: dark; }
+html[data-theme="light"] body:not(.theme-guitar) {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, #d3e6f5 0%, transparent 60%),
+    var(--bg);
+}
+/* white text on blue buttons/badges (they used the page colour before) */
+html[data-theme="light"] body:not(.theme-guitar) :is(.btn-primary, .btn-ghost:hover, .badge-solid, .lang-switch button[aria-pressed="true"]) { color: #fff; }
+html[data-theme="light"] body:not(.theme-guitar) ::selection { color: #fff; }
+html[data-theme="light"] body:not(.theme-guitar) .site-header { background: rgba(240, 243, 246, 0.88); box-shadow: 0 1px 0 var(--line), 0 8px 24px -18px rgba(12, 34, 56, 0.35); }
+html[data-theme="light"] body:not(.theme-guitar) .card { box-shadow: 0 10px 30px -22px rgba(12, 34, 56, 0.35); }
+html[data-theme="light"] body:not(.theme-guitar) .card:hover { box-shadow: var(--glow), 0 14px 34px -22px rgba(12, 34, 56, 0.4); }
+html[data-theme="light"] .theme-industrial { --surface: #f6f8fa; background-image: none; }
+html[data-theme="light"] .theme-industrial .page-hero::before { background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16), transparent 65%); }
+html[data-theme="light"] .lightbox::backdrop { background: rgba(8, 24, 40, 0.92); }
+/* big text sitting on photos keeps a light glow instead of a dark shadow */
+html[data-theme="light"] body:not(.theme-guitar) .bike-text .bike-head .nick { text-shadow: 0 2px 24px rgba(240, 243, 246, 0.8); }
+/* 3D viewers stay a dark navy "screen" so the silver and orange models pop */
+html[data-theme="light"] .model-frame { background: radial-gradient(circle at 50% 35%, #244a70, #0c2238 75%); border-color: #9cc4e0; }
+html[data-theme="light"] .model-frame :is(.viewer-status, .viewer-tap) { color: #cfe8fa; }
+/* Tablets & phones (home page): on a light page, a dimmed photo behind the text looks
+   muddy, so the photo sits at full strength on top and fades into the page above the text. */
+@media (max-width: 1024px) {
+  html[data-theme="light"] body:not(.theme-guitar) .hero:not(.hero-music):not(:has(.hero-photo.is-empty)) .hero-photo {
+    opacity: 1;
+    inset-block-end: auto;
+    height: min(64svh, 620px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  }
+  html[data-theme="light"] body:not(.theme-guitar) .hero:not(.hero-music):not(:has(.hero-photo.is-empty)) .hero-text {
+    padding-top: calc(min(64svh, 620px) - 40px);
+  }
+}
+
+/* The switch itself once light mode is on: knob over on the sun side */
+html[data-theme="light"] .tt-knob { transform: translateX(26px); background: #ffc94d; color: #3a2a00; }
+html[data-theme="light"][dir="rtl"] .tt-knob { transform: translateX(-26px); }
+html[data-theme="light"] .tt-sun { opacity: 0; }
+.tt-knob { transition: transform 0.35s var(--ease), background-color 0.35s; }
+/* the colours slide over gently when you flip it (class added only for that moment) */
+html.theme-switching, html.theme-switching *:not(.tt-knob) { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease !important; }
+
+/* ===================== 31. LIGHT MODE CAT (turns to dust) =====================
+   When light mode switches on, a pixel cat in the middle of the screen says
+   "you chose to blind yourself", then crumbles away like dust. It's drawn
+   on a <canvas> by site.js → blindCat(), which also does the dust. */
+.blind-cat {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
