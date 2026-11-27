@@ -2109,7 +2109,7 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 .goat span { display: block; margin-top: 0.12em; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
 
 /* Highlighter strokes on the key phrases of my story */
-.about-story strong {
+.about-story strong, .hero-text .lead strong {
   color: var(--text);
   font-weight: 600;
   background: linear-gradient(transparent 60%, rgba(var(--accent-rgb), 0.28) 60%);
