@@ -18,6 +18,14 @@
 */
 
 
+/* SD Dystopian (demo licence, from fontspace.com): letters only, no numbers or punctuation,
+   so anything it lacks falls back to Orbitron automatically. Used for --font-hero. */
+@font-face {
+  font-family: 'SD Dystopian';
+  src: url('../fonts/sd-dystopian.otf') format('opentype');
+  font-display: swap;
+}
+
 /* ===================== 1. THEME VARIABLES ===================== */
 :root {
   --bg: #0b0907;              /* deep warm black */
@@ -55,7 +63,7 @@
     var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
     var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
 
-  --font-hero: 'Orbitron', 'Oxanium', 'Segoe UI', Arial, sans-serif;
+  --font-hero: 'SD Dystopian', 'Orbitron', 'Oxanium', 'Segoe UI', Arial, sans-serif;
   --font-display: 'Oxanium', 'Segoe UI', Arial, sans-serif;
   --font-body: 'Exo 2', 'Segoe UI', Arial, sans-serif;
   --font-mono: 'Share Tech Mono', Consolas, monospace;
@@ -68,8 +76,8 @@
 
 /* Japanese and Arabic get fonts that actually contain their letters.
    site.js loads these fonts only when you switch language. */
-html[lang="ja"] { --font-body: 'Noto Sans JP', 'Exo 2', sans-serif; --font-display: 'Noto Sans JP', 'Oxanium', sans-serif; --font-hero: 'Noto Sans JP', 'Orbitron', sans-serif; }
-html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Exo 2', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Oxanium', sans-serif; --font-hero: 'IBM Plex Sans Arabic', 'Orbitron', sans-serif; }
+html[lang="ja"] { --font-body: 'Noto Sans JP', 'Exo 2', sans-serif; --font-display: 'Noto Sans JP', 'Oxanium', sans-serif; --font-hero: 'SD Dystopian', 'Noto Sans JP', 'Orbitron', sans-serif; }
+html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Exo 2', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Oxanium', sans-serif; --font-hero: 'SD Dystopian', 'IBM Plex Sans Arabic', 'Orbitron', sans-serif; }
 
 
 /* ===================== 2. RESET & BASICS ===================== */
@@ -1892,3 +1900,12 @@ body { letter-spacing: 0.005em; }
 .page-hero h1 { font-size: clamp(1.75rem, 5vw, 3.3rem); }
 .hero-music h1 { font-size: clamp(1.9rem, 4.6vw, 3.6rem); }
 @media (max-width: 380px) { .page-hero h1 { font-size: 1.55rem; } }
+/* SD Dystopian has a single weight: don't let the browser fake-bold it */
+h1, .brand-main, .bike-head .nick, .song-title, .lost .code { font-synthesis: none; }
+/* SD Dystopian is narrower than Orbitron, so the big headlines can be bigger again */
+h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: 0.04em; }
+.page-hero h1 { font-size: clamp(2.1rem, 6vw, 4rem); }
+.hero-music h1 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); }
+.bike-head .nick { font-size: clamp(2.6rem, 6.5vw, 4rem); }
+.song-title { font-size: clamp(2.6rem, 8vw, 4.8rem); }
+@media (max-width: 380px) { h1 { font-size: 2rem; } .page-hero h1 { font-size: 1.8rem; } }
