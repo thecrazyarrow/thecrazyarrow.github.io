@@ -1999,3 +1999,128 @@ html.theme-switching, html.theme-switching *:not(.tt-knob) { transition: backgro
   height: 100vh;
   pointer-events: none;
 }
+
+/* ===================== 32. THE VIBE: MANIFESTO BAND, GLITCH, SIGN-OFF =====================
+   The attitude from the About text, turned into design:
+   - .vibe-band: a tilted, hazard-tape strip of lines in my own words that keeps
+     rolling past (home + about). Hover to pause it.
+   - .glitch: the name on the home page glitches for a split second every few seconds.
+   - .goat: the big "Greatest of all time. And I know it." sign-off on the About page.
+   - .about-story strong: key phrases get a highlighter stroke. */
+.vibe-band {
+  position: relative;
+  margin: clamp(28px, 6vw, 64px) -40px;   /* wider than the page so the tilted ends never show */
+  padding-block: 9px;
+  background: var(--accent);
+  color: var(--bg);
+  transform: rotate(-1deg);
+  overflow: hidden;
+  opacity: 0.92;
+}
+/* thin hazard stripes along both edges */
+.vibe-band::before, .vibe-band::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 4px;
+  background: repeating-linear-gradient(-45deg, var(--bg) 0 8px, transparent 8px 16px);
+  opacity: 0.55;
+}
+.vibe-band::before { top: 0; }
+.vibe-band::after { bottom: 0; }
+.vibe-band-flip { transform: rotate(0.8deg); }
+
+.vibe-track { display: flex; width: max-content; animation: vibe-roll 60s linear infinite; }
+.vibe-band:hover .vibe-track { animation-play-state: paused; }
+.vibe-band-flip .vibe-track { animation-direction: reverse; }
+@keyframes vibe-roll { to { transform: translateX(-50%); } }
+[dir="rtl"] .vibe-track { animation-name: vibe-roll-rtl; }
+@keyframes vibe-roll-rtl { to { transform: translateX(50%); } }
+
+.vibe-list { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
+.vibe-list li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: clamp(0.95rem, 2vw, 1.45rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-synthesis: none;
+}
+.vibe-list li::after {                     /* a little gear between the lines */
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  margin-inline: 0.9em;
+  background: currentColor;
+  -webkit-mask: var(--gear-icon) center / contain no-repeat;
+  mask: var(--gear-icon) center / contain no-repeat;
+}
+.vibe-list li:nth-child(even) {            /* every other line is just an outline */
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--bg);
+}
+.vibe-list li:nth-child(even)::after { background: var(--bg); }
+html[data-theme="light"] .vibe-band { color: #fff; }
+html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even) { -webkit-text-stroke-color: #fff; }
+html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { background: #fff; }
+
+/* The glitching name */
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch::before { color: var(--accent); animation: glitch-a 11s steps(1) infinite; }
+.glitch::after  { color: var(--accent-light); animation: glitch-b 11s steps(1) infinite; }
+@keyframes glitch-a {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  91% { opacity: 0.55; transform: translate(-2px, 1px); clip-path: inset(8% 0 58% 0); }
+  93% { opacity: 0.55; transform: translate(2px, -1px); clip-path: inset(62% 0 6% 0); }
+  95% { opacity: 0.55; transform: translate(-1px, 0); clip-path: inset(34% 0 40% 0); }
+  97% { opacity: 0; }
+}
+@keyframes glitch-b {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  92% { opacity: 0.5; transform: translate(2px, -1px); clip-path: inset(48% 0 22% 0); }
+  94% { opacity: 0.5; transform: translate(-2px, 1px); clip-path: inset(14% 0 70% 0); }
+  96% { opacity: 0.5; transform: translate(1px, 1px); clip-path: inset(72% 0 2% 0); }
+  98% { opacity: 0; }
+}
+
+/* The sign-off on the About page */
+.goat-block { padding-block: clamp(36px, 7vw, 84px) clamp(4px, 2vw, 16px); text-align: center; }
+.goat {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-synthesis: none;
+  font-size: clamp(1.6rem, 4.6vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.goat span { display: block; margin-top: 0.12em; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+
+/* Highlighter strokes on the key phrases of my story */
+.about-story strong {
+  color: var(--text);
+  font-weight: 600;
+  background: linear-gradient(transparent 60%, rgba(var(--accent-rgb), 0.28) 60%);
+  padding-inline: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-track { animation: none; width: auto; }
+  .vibe-list { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .vibe-list[aria-hidden="true"] { display: none; }
+  .glitch::before, .glitch::after { animation: none; }
+}

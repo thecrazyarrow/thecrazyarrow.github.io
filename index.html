@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202611280038">
+  <link rel="stylesheet" href="assets/css/site.css?v=202611280117">
 
   <!-- Runs straight away (before the page shows): marks that JS works, and
        applies a saved Arabic/Japanese choice early so the layout doesn't jump. -->
@@ -61,15 +61,42 @@
       <div class="container">
         <div class="hero-text">
           <span class="badge" data-i18n="home.hero.badge">Based in Kuwait · Always building</span>
-          <h1>Aaron Angel Netto</h1>
-          <p class="tagline" data-i18n="home.hero.tagline">Engineer · Maker · Creator</p>
+          <!-- class="glitch": every few seconds the name glitches for a split second (site.css section 32) -->
+          <h1 class="glitch" data-text="Aaron Angel Netto">Aaron Angel Netto</h1>
+          <p class="tagline" data-i18n="home.hero.tagline">Engineer · Brother · Best friend · Artist</p>
           <span class="brandmark">engineered by chaos</span>
-          <p class="lead" style="margin-top:22px" data-i18n="home.hero.sub">Electronics &amp; communication engineer who learns by building: printers, parts, engines and everything in between.</p>
+          <p class="lead" style="margin-top:22px" data-i18n="home.hero.sub">Electronics &amp; communication engineer who craves new stories. Self-taught, stubborn, and allergic to giving up.</p>
           <div class="btn-row">
             <a href="assets/resume/Aaron_Angel_Netto_CV.pdf" download class="btn btn-primary" data-i18n="common.cv">Download CV</a>
             <a href="projects.html" class="btn btn-ghost" data-i18n="home.hero.work">See my work</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== THE MANIFESTO BAND =====================
+         A tilted strip of lines in my own words that keeps scrolling past.
+         The list is written twice so the loop has no gap; the second copy is
+         hidden from screen readers. Lines live in the i18n files (vibe.1 ... vibe.6). -->
+    <section class="vibe-band" aria-labelledby="vibe-label">
+      <h2 class="sr-only" id="vibe-label" data-i18n="vibe.label">In my own words</h2>
+      <div class="vibe-track">
+        <ul class="vibe-list">
+          <li data-i18n="vibe.1">Self-taught out of spite</li>
+          <li data-i18n="vibe.2">Fixed what support called impossible</li>
+          <li data-i18n="vibe.3">Built both bikes by trial and error</li>
+          <li data-i18n="vibe.4">Don't care what you think</li>
+          <li data-i18n="vibe.5">Never giving up</li>
+          <li data-i18n="vibe.6">Greatest of all time</li>
+        </ul>
+        <ul class="vibe-list" aria-hidden="true">
+          <li data-i18n="vibe.1">Self-taught out of spite</li>
+          <li data-i18n="vibe.2">Fixed what support called impossible</li>
+          <li data-i18n="vibe.3">Built both bikes by trial and error</li>
+          <li data-i18n="vibe.4">Don't care what you think</li>
+          <li data-i18n="vibe.5">Never giving up</li>
+          <li data-i18n="vibe.6">Greatest of all time</li>
+        </ul>
       </div>
     </section>
 
@@ -174,6 +201,6 @@
   <div id="site-footer"></div>
 
   <!-- defer = run after the HTML has loaded -->
-  <script src="assets/js/site.js?v=202611280038" defer></script>
+  <script src="assets/js/site.js?v=202611280117" defer></script>
 </body>
 </html>
