@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202611280134">
+  <link rel="stylesheet" href="assets/css/site.css?v=202611280140">
 
   <!-- Runs straight away (before the page shows): marks that JS works, and
        applies a saved Arabic/Japanese choice early so the layout doesn't jump. -->
@@ -64,7 +64,10 @@
           <!-- class="glitch": every few seconds the name glitches for a split second (site.css section 32) -->
           <h1 class="glitch" data-text="Aaron Angel Netto">Aaron Angel Netto</h1>
           <p class="tagline" data-i18n="home.hero.tagline">Engineer · Brother · Best friend · Artist</p>
-          <span class="brandmark">engineered by chaos</span>
+          <!-- "engineered by chaos" as a little live signal: static grain, a scanline,
+               a scramble-and-decode every few seconds, and a blinking cursor
+               (site.css section 34, site.js setupStaticMark). Screen readers get the plain text. -->
+          <span class="brandmark static-mark"><span class="sr-only">engineered by chaos</span><span class="sm-text" aria-hidden="true">engineered by chaos</span><span class="sm-cursor" aria-hidden="true"></span></span>
           <p class="lead" style="margin-top:22px" data-i18n="home.hero.sub">Electronics &amp; communication engineer with <strong>ADHD as a weapon</strong>. Self-taught, stubborn, always chasing new stories, and allergic to giving up.</p>
           <div class="btn-row">
             <a href="assets/resume/Aaron_Angel_Netto_CV.pdf" download class="btn btn-primary" data-i18n="common.cv">Download CV</a>
@@ -203,6 +206,6 @@
   <div id="site-footer"></div>
 
   <!-- defer = run after the HTML has loaded -->
-  <script src="assets/js/site.js?v=202611280134" defer></script>
+  <script src="assets/js/site.js?v=202611280140" defer></script>
 </body>
 </html>

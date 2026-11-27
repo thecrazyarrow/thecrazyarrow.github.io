@@ -2148,3 +2148,74 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   .lang-switch button[lang="ar"] { font-size: 0.8rem; }
   .btn-hire { padding: 7px 11px; font-size: 0.78rem; }
 }
+
+/* ===================== 34. "ENGINEERED BY CHAOS": THE LIVE SIGNAL (home hero) =====================
+   - the letters fizz with moving TV-static grain (a noise picture clipped to the text)
+   - a thin glowing scanline sweeps through every few seconds
+   - a blinking block cursor at the end
+   - site.js (setupStaticMark) scrambles and decodes the text every few seconds */
+.static-mark { position: relative; display: inline-flex; align-items: center; width: fit-content; }
+.hero .static-mark { display: flex; }
+.static-mark .sm-text {
+  color: var(--accent);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -0.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--accent), var(--accent));
+  background-size: 90px 90px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sm-grain 0.5s steps(5) infinite, sm-flicker 4s steps(1) infinite;
+  text-shadow: none;
+  white-space: pre;                           /* the scramble never changes the width */
+}
+@keyframes sm-grain {
+  0%   { background-position: 0 0, 0 0; }
+  20%  { background-position: -31px 17px, 0 0; }
+  40%  { background-position: 23px -41px, 0 0; }
+  60%  { background-position: -47px -9px, 0 0; }
+  80%  { background-position: 13px 37px, 0 0; }
+  100% { background-position: 0 0, 0 0; }
+}
+/* a tiny jolt now and then, like a bad signal */
+@keyframes sm-flicker {
+  0%, 100% { opacity: 1; transform: none; }
+  61% { opacity: 0.55; transform: translateX(1px); }
+  62% { opacity: 1; transform: none; }
+  88% { opacity: 0.7; transform: translateX(-1px) skewX(-6deg); }
+  89% { opacity: 1; transform: none; }
+}
+/* the scanline */
+.static-mark::after {
+  content: '';
+  position: absolute;
+  inset-inline: -6px;
+  top: 0;
+  height: 2px;
+  background: rgba(var(--accent-light-rgb), 0.9);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.9);
+  opacity: 0;
+  pointer-events: none;
+  animation: sm-scan 3.6s linear infinite;
+}
+@keyframes sm-scan {
+  0%   { top: -2px; opacity: 0; }
+  4%   { opacity: 0.85; }
+  30%  { top: 100%; opacity: 0.85; }
+  33%, 100% { top: 100%; opacity: 0; }
+}
+/* the blinking cursor */
+.sm-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-inline-start: 0.3em;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.7);
+  animation: sm-blink 1.05s steps(1) infinite;
+}
+@keyframes sm-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .static-mark .sm-text, .static-mark::after, .sm-cursor { animation: none; }
+}

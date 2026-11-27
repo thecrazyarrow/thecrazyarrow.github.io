@@ -1331,6 +1331,50 @@ function setupFeaturedEgg() {
 }
 
 
+// ===================== 6d3. "ENGINEERED BY CHAOS": THE LIVE SIGNAL (HOME PAGE) =====================
+// Every few seconds the line scrambles into random symbols, then decodes back
+// to "engineered by chaos" from left to right. The static grain, scanline and
+// cursor are pure CSS (site.css section 34). It only runs while the line is on
+// screen and the tab is visible, and not at all for people who turn motion off.
+const STATIC_GLYPHS = '!<>-_/\\[]{}=+*^?#%01';
+
+function setupStaticMark() {
+  const el = $('.static-mark .sm-text');
+  if (!el || reducedMotion) return;
+  const target = el.textContent;
+  let visible = true, timer = 0, raf = 0;
+
+  function scramble() {
+    const start = performance.now();
+    const len = target.length;
+    const dur = 900;                                 // how long one decode takes
+    function step(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const settled = Math.floor(p * len);          // letters already decoded, left to right
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        const c = target[i];
+        if (c === ' ' || i < settled) out += c;
+        else out += STATIC_GLYPHS[(Math.random() * STATIC_GLYPHS.length) | 0];
+      }
+      el.textContent = out;
+      if (p < 1) raf = requestAnimationFrame(step);
+      else { el.textContent = target; queue(); }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function queue() {
+    clearTimeout(timer);
+    timer = setTimeout(() => (visible && !document.hidden ? scramble() : queue()), 4500 + Math.random() * 2500);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
+  }
+  setTimeout(scramble, 1200);                        // first one shortly after the page opens
+}
+
+
 // ===================== 6e. EASTER EGG: HOLD THE LOGO (HOME PAGE ONLY) =====================
 // Press and HOLD the "engineered by chaos" logo in the header for 5 seconds
 // on the home page, and a little message pops up. While you hold, the logo's
@@ -1570,6 +1614,7 @@ async function init() {
   setupFooterCat();
   setupTwinEgg();
   setupFeaturedEgg();
+  setupStaticMark();
   setupSong();
 
   // A link like about.html?lang=ja opens straight in Japanese
