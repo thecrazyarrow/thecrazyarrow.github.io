@@ -55,9 +55,10 @@
     var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
     var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
 
-  --font-display: 'Chakra Petch', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-hero: 'Orbitron', 'Oxanium', 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Oxanium', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Exo 2', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Share Tech Mono', Consolas, monospace;
 
   --radius: 10px;               /* tighter corners: machined, not bubbly */
   --radius-sm: 8px;
@@ -67,8 +68,8 @@
 
 /* Japanese and Arabic get fonts that actually contain their letters.
    site.js loads these fonts only when you switch language. */
-html[lang="ja"] { --font-body: 'Noto Sans JP', 'Inter', sans-serif; --font-display: 'Noto Sans JP', 'Chakra Petch', sans-serif; }
-html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Inter', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Chakra Petch', sans-serif; }
+html[lang="ja"] { --font-body: 'Noto Sans JP', 'Exo 2', sans-serif; --font-display: 'Noto Sans JP', 'Oxanium', sans-serif; --font-hero: 'Noto Sans JP', 'Orbitron', sans-serif; }
+html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Exo 2', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Oxanium', sans-serif; --font-hero: 'IBM Plex Sans Arabic', 'Orbitron', sans-serif; }
 
 
 /* ===================== 2. RESET & BASICS ===================== */
@@ -948,7 +949,7 @@ a.card { display: block; }
 }
 [dir="rtl"] .gears { transform: scaleX(-1); }   /* mirror the gear cluster too */
 /* The code-style font has no Arabic letters, so Arabic labels use the Arabic font */
-html[lang="ar"] { --font-mono: 'IBM Plex Sans Arabic', 'JetBrains Mono', monospace; }
+html[lang="ar"] { --font-mono: 'IBM Plex Sans Arabic', 'Share Tech Mono', monospace; }
 /* Arabic letters JOIN together. Extra letter-spacing breaks the joins, so turn it off. */
 html[lang="ar"] * { letter-spacing: 0 !important; }
 
@@ -1870,3 +1871,24 @@ main { overflow-x: clip; }
 @keyframes egg-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes egg-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .egg-badge, .egg-badge[data-egg] , .egg-badge.egg-pop { animation: none; } }
+
+/* ===================== 29. FUTURISTIC NEO TYPE =====================
+   Orbitron  = big headlines, logo, bike names, song title (--font-hero)
+   Oxanium   = other headings, buttons, quotes (--font-display)
+   Exo 2     = body text (--font-body)
+   Share Tech Mono = small labels (--font-mono)
+   Orbitron is a wide font, so the big headlines are a touch smaller than before. */
+h1, .brand-main, .bike-head .nick, .song-title, .lost .code {
+  font-family: var(--font-hero);
+  font-weight: 800;
+}
+h1 { font-size: clamp(1.9rem, 5.6vw, 4rem); letter-spacing: 0.03em; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
+h2 { letter-spacing: 0.01em; }
+.brand-main { letter-spacing: 0.06em; }
+.bike-head .nick { letter-spacing: 0.08em; }
+.eyebrow, .badge { letter-spacing: 0.16em; }
+body { letter-spacing: 0.005em; }
+@media (max-width: 380px) { h1 { font-size: 1.7rem; letter-spacing: 0.01em; } }
+.page-hero h1 { font-size: clamp(1.75rem, 5vw, 3.3rem); }
+.hero-music h1 { font-size: clamp(1.9rem, 4.6vw, 3.6rem); }
+@media (max-width: 380px) { .page-hero h1 { font-size: 1.55rem; } }
