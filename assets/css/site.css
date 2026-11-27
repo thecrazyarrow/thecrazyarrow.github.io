@@ -982,7 +982,7 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 /* ===================== 14. SMALLER SCREENS ===================== */
 
 /* Nav collapses earlier than other things, because it has a lot of links */
-@media (max-width: 1500px) {
+@media (max-width: 1199px) {
   .menu-toggle { display: grid; place-items: center; }
   .header-inner .theme-toggle { order: 0; margin-inline-start: auto; }   /* phones: switch sits next to the ☰ button */
   .nav {
@@ -1346,7 +1346,7 @@ main { overflow-x: clip; }
 
 /* The phone menu: "dvh" = the height you can actually see, with the
    browser's address bar taken into account */
-@media (max-width: 1500px) {
+@media (max-width: 1199px) {
   .nav { max-height: calc(100dvh - 64px); }
 }
 .menu-toggle { flex-shrink: 0; }
@@ -2125,17 +2125,26 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   .glitch::before, .glitch::after { animation: none; }
 }
 
-/* ===================== 33. HEADER: EQUAL SPACING (full menu, wider than 1500px) =====================
-   The menu stretches to fill the space between the logo and the buttons, and the
-   links spread out evenly across it. Everything else (logo, language switch,
-   Hire me, light-mode switch) is separated by the same gap, --hgap. */
-@media (min-width: 1501px) {
-  .header-inner { --hgap: clamp(14px, 1.1vw, 28px); gap: var(--hgap); }
+/* ===================== 33. HEADER: FULL MENU ON DESKTOP, EQUAL SPACING =====================
+   Laptops and desktops (1200px and wider) always show every menu item in the
+   header; phones and tablets get the ☰ menu (section 14). The links spread out
+   evenly between the logo and the buttons, and everything else (logo, language
+   switch, Hire me, light-mode switch) is separated by the same gap, --hgap.
+   On smaller laptops (1200–1500px) everything shrinks a touch so it all fits. */
+@media (min-width: 1200px) {
+  .header-inner { --hgap: clamp(8px, 1.1vw, 28px); gap: var(--hgap); }
   .nav { flex: 1; min-width: 0; gap: var(--hgap); margin-inline-start: 0; }
   .nav-links { flex: 1; justify-content: space-evenly; gap: 0; }
   .nav-actions { gap: var(--hgap); }
 }
-/* between 1501 and 1799px the header uses the full width (the page content stays narrower) */
-@media (min-width: 1501px) and (max-width: 1799px) {
-  .header-inner { max-width: calc(100% - 48px); }
+@media (min-width: 1200px) and (max-width: 1799px) {
+  .header-inner { max-width: calc(100% - 32px); }
+}
+@media (min-width: 1200px) and (max-width: 1500px) {
+  .nav-links a { font-size: clamp(0.72rem, 0.96vw, 0.9rem); padding-inline: 3px; }
+  .brand-main { font-size: clamp(0.86rem, 0.4rem + 0.6vw, 1.02rem); }
+  .lang-switch button { min-width: 34px; height: 28px; padding: 0 6px; font-size: 0.74rem; }
+  .lang-switch button[lang="ja"] { font-size: 0.72rem; }
+  .lang-switch button[lang="ar"] { font-size: 0.8rem; }
+  .btn-hire { padding: 7px 11px; font-size: 0.78rem; }
 }
