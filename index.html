@@ -35,13 +35,52 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202611280140">
+  <link rel="stylesheet" href="assets/css/site.css?v=202611280144">
 
   <!-- Runs straight away (before the page shows): marks that JS works, and
        applies a saved Arabic/Japanese choice early so the layout doesn't jump. -->
   <script>
     document.documentElement.classList.add('js');
     try { if (sessionStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); var l = localStorage.getItem('lang'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'ja') { document.documentElement.lang = 'ja'; } } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://thecrazyarrow.com/">
+  <!-- Structured data: tells search engines and AI assistants who this site is about (schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://thecrazyarrow.com/#website",
+      "url": "https://thecrazyarrow.com/",
+      "name": "Aaron Angel Netto | engineered by chaos",
+      "alternateName": "thecrazyarrow",
+      "inLanguage": ["en", "ja", "ar"],
+      "author": { "@id": "https://thecrazyarrow.com/#aaron" },
+      "publisher": { "@id": "https://thecrazyarrow.com/#aaron" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://thecrazyarrow.com/#aaron",
+      "name": "Aaron Angel Netto",
+      "url": "https://thecrazyarrow.com/",
+      "image": "https://thecrazyarrow.com/assets/images/about/WhatsApp%20Image%202026-11-15%20at%208.51.36%20PM.jpeg",
+      "description": "Electronics & communication engineer and maker based in Kuwait. Engineer, brother, best friend and artist, with ADHD as a weapon. Self-taught; builds custom machines like a cement 3D printer, reverse-engineers discontinued parts, builds engines and motorcycles, shoots and edits video, and writes songs.",
+      "jobTitle": "Procurement and Documentation Official",
+      "worksFor": { "@type": "Organization", "name": "Kapico" },
+      "homeLocation": { "@type": "Place", "name": "Kuwait", "address": { "@type": "PostalAddress", "addressCountry": "KW" } },
+      "alumniOf": [
+        { "@type": "CollegeOrUniversity", "name": "College of Engineering Perumon", "address": { "@type": "PostalAddress", "addressRegion": "Kerala", "addressCountry": "IN" } },
+        { "@type": "School", "name": "Jabriya Indian School", "address": { "@type": "PostalAddress", "addressCountry": "KW" } }
+      ],
+      "knowsAbout": ["Electronics and communication engineering", "3D printing", "Cement 3D printing", "Reverse engineering", "CAD", "Autodesk Fusion", "FreeCAD", "Finite element analysis", "Arduino", "Marlin firmware", "Computer vision", "MediaPipe", "YOLOv8", "Python", "Engine building", "Motorcycle modification", "Lathe and CNC machining", "SMD electronics repair", "Procurement", "Video production", "Video editing", "DaVinci Resolve", "Guitar", "Songwriting"],
+      "knowsLanguage": ["English", "Hindi", "Malayalam", "Japanese"],
+      "email": "mailto:aaronnetto78@gmail.com",
+      "sameAs": ["https://www.linkedin.com/in/aaron-angel-netto-86199b244"]
+    },
+    { "@type": "WebPage", "@id": "https://thecrazyarrow.com/#page", "url": "https://thecrazyarrow.com/", "name": "Aaron Angel Netto | Engineer · Maker · Creator", "description": "Aaron Angel Netto: electronics & communication engineer and maker based in Kuwait. Custom 3D printers, manufacturing, engines and more.", "isPartOf": { "@id": "https://thecrazyarrow.com/#website" }, "about": { "@id": "https://thecrazyarrow.com/#aaron" } }
+    ]
+  }
   </script>
 </head>
 
@@ -206,6 +245,6 @@
   <div id="site-footer"></div>
 
   <!-- defer = run after the HTML has loaded -->
-  <script src="assets/js/site.js?v=202611280140" defer></script>
+  <script src="assets/js/site.js?v=202611280144" defer></script>
 </body>
 </html>

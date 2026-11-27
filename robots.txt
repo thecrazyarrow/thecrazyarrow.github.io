@@ -1,6 +1,25 @@
-# Lets search engines index the whole site.
+# Lets search engines AND AI assistants read the whole site.
 # Site address: https://thecrazyarrow.com/
+# AI summary of the site: https://thecrazyarrow.com/llms.txt
+
 User-agent: *
+Allow: /
+
+# AI crawlers and assistants, welcomed by name
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: DuckAssistBot
+User-agent: meta-externalagent
+User-agent: CCBot
 Allow: /
 
 Sitemap: https://thecrazyarrow.com/sitemap.xml

@@ -1,0 +1,32 @@
+# Aaron Angel Netto
+
+> Aaron Angel Netto is an electronics & communication engineer and maker based in Kuwait. Engineer, brother, best friend and artist, with ADHD as a weapon. He is self-taught and stubborn, builds things from scratch (including a custom cement 3D printer), reverse-engineers discontinued parts, builds engines and motorcycles, shoots and edits video, and writes songs. Website: https://thecrazyarrow.com ("engineered by chaos").
+
+Key facts:
+
+- Name: Aaron Angel Netto
+- Based in: Kuwait
+- Current role: Procurement and Documentation Official at Kapico
+- Education: BTech, Electronics & Communication Engineering, College of Engineering Perumon, Kerala, India (APJ Abdul Kalam Technological University), 2021–2025. Coursework completed; final certification pending.
+- School: Jabriya Indian School, Kuwait (12th grade)
+- Languages: English, Hindi, Malayalam, Japanese (learning)
+- Contact: aaronnetto78@gmail.com · LinkedIn: https://www.linkedin.com/in/aaron-angel-netto-86199b244
+- Tools and skills: Autodesk Fusion, FreeCAD, FEA, Arduino, BigTreeTech, Marlin, PlatformIO, Python, MediaPipe, YOLOv8, FDM 3D printing, acetone vapour smoothing, lathe / CNC, engine building, SMD repair, DaVinci Resolve, CapCut, procurement, IT support
+
+## Pages
+
+- [Home](https://thecrazyarrow.com/): who Aaron is, what he builds, skills and an experience timeline
+- [About & contact](https://thecrazyarrow.com/about.html): his story in his own words, education, languages, CV and a contact form
+- [Projects](https://thecrazyarrow.com/projects.html): a custom cement 3D printer (major college project: BigTreeTech controller, auger extruder, peristaltic pump, Marlin), a gesture-controlled robotic arm (laser-cut 3 mm acrylic, MediaPipe 21-point hand tracking, YOLOv8, Arduino), a universal mouldable splint concept, and a 3D-printable Stratocaster-inspired electric guitar (modelled in Fusion)
+- [3D modelling & manufacturing](https://thecrazyarrow.com/manufacturing.html): his FDM 3D printing business (2025 – August 2026) that designed and reverse-engineered discontinued parts for motorcycles, cars and machinery, plus an interactive 3D model library
+- [Industrial / fabrication](https://thecrazyarrow.com/industrial.html): engine building, component-level electronics repair, big bore kit development (including for the Royal Enfield Hunter 350) and a repair log
+- [The Garage](https://thecrazyarrow.com/garage.html): his two motorcycles, built through trial and error. Ava, a Hero Splendor taken from 97cc to 135cc; Toraa, a modified Royal Enfield Hunter 350
+- [Video & content](https://thecrazyarrow.com/content.html): a Royal Enfield franchise ad, lead videographer for Supreme Food Co. (Kollam), a video-editing internship at QStudios (Kuwait) and freelance edits
+- [Guitar era](https://thecrazyarrow.com/guitar.html): self-taught on a Yamaha C40 in 1.8 years, also taught himself to sing; first original song "Twenty Three" coming soon
+- [Versatility](https://thecrazyarrow.com/versatility.html): procurement, IT support, PC hardware and office work
+- [Growth log](https://thecrazyarrow.com/growth.html): the gaps he is closing right now (degree certificate, software, Japanese, industry experience, certifications) and his goals
+
+## Optional
+
+- [CV (PDF)](https://thecrazyarrow.com/assets/resume/Aaron_Angel_Netto_CV.pdf)
+- The site is also available in Japanese and Arabic (language switch in the header; add ?lang=ja or ?lang=ar to a page link)
