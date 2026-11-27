@@ -294,7 +294,7 @@ p + p { margin-top: 14px; }
 }
 
 .header-inner {
-  max-width: 1400px;                   /* the header is wider than the page, so the full menu fits */
+  max-width: 1400px;                   /* the header is wider than the page, so the full menu fits (section 33 widens it more) */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -982,7 +982,7 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 /* ===================== 14. SMALLER SCREENS ===================== */
 
 /* Nav collapses earlier than other things, because it has a lot of links */
-@media (max-width: 1400px) {
+@media (max-width: 1500px) {
   .menu-toggle { display: grid; place-items: center; }
   .header-inner .theme-toggle { order: 0; margin-inline-start: auto; }   /* phones: switch sits next to the ☰ button */
   .nav {
@@ -1346,7 +1346,7 @@ main { overflow-x: clip; }
 
 /* The phone menu: "dvh" = the height you can actually see, with the
    browser's address bar taken into account */
-@media (max-width: 1400px) {
+@media (max-width: 1500px) {
   .nav { max-height: calc(100dvh - 64px); }
 }
 .menu-toggle { flex-shrink: 0; }
@@ -2123,4 +2123,19 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   .vibe-list { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
   .vibe-list[aria-hidden="true"] { display: none; }
   .glitch::before, .glitch::after { animation: none; }
+}
+
+/* ===================== 33. HEADER: EQUAL SPACING (full menu, wider than 1500px) =====================
+   The menu stretches to fill the space between the logo and the buttons, and the
+   links spread out evenly across it. Everything else (logo, language switch,
+   Hire me, light-mode switch) is separated by the same gap, --hgap. */
+@media (min-width: 1501px) {
+  .header-inner { --hgap: clamp(14px, 1.1vw, 28px); gap: var(--hgap); }
+  .nav { flex: 1; min-width: 0; gap: var(--hgap); margin-inline-start: 0; }
+  .nav-links { flex: 1; justify-content: space-evenly; gap: 0; }
+  .nav-actions { gap: var(--hgap); }
+}
+/* between 1501 and 1799px the header uses the full width (the page content stays narrower) */
+@media (min-width: 1501px) and (max-width: 1799px) {
+  .header-inner { max-width: calc(100% - 48px); }
 }
