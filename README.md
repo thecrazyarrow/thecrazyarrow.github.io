@@ -27,6 +27,7 @@ just double-click a file. Use a tiny local server instead:
 | Japanese / Arabic text | `assets/i18n/ja.json`, `assets/i18n/ar.json` |
 | Colours, fonts, layout | `assets/css/site.css` (theme colours at the top) |
 | Menu, footer, "Hire me" band | `assets/js/site.js` → `buildChrome()` (edit once, every page updates) |
+| Terminal + Easter eggs (Konami wheelie, "chaos", "nani", egg score) | `assets/js/mods.js` (styles: `site.css` section 35) |
 | 3D viewer | `assets/js/viewer.js` (models in `models/`, see `models/README.txt`) |
 | Photos | `zynx/` (home hero) and `assets/images/...` (each folder has a README.txt) |
 | CV | `assets/resume/Aaron_Angel_Netto_CV.pdf` (keep the same file name) |
