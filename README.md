@@ -133,3 +133,17 @@ The numbers (0–100) are `"growth.g1.value"` ... `"growth.g5.value"` in `en.jso
 | `build-media.js` / `build-media.ps1` | Rebuilds `assets/media.json` after adding photos, videos or the logo |
 | `check-i18n.ps1` | Lists text keys missing from the Japanese/Arabic files |
 | `make-og-image.ps1` | Redraws `assets/og-image.png`, the preview image for shared links |
+
+---
+
+## Security policy (the CSP line at the top of every page)
+
+Every page has a `Content-Security-Policy` `<meta>` tag. It lists the only places scripts,
+fonts, frames and form posts may come from (this site, Google Fonts, three.js on jsDelivr,
+YouTube/Spotify players, Formspree), so code injected from anywhere else won't run.
+
+- **Adding a new outside service** (another video site, a font, an analytics script)? Add its
+  address to the matching part of the CSP line in every page, or the browser will block it.
+- **Edited the small inline script in a page's `<head>`, or the three.js importmap?** Their
+  fingerprints change. Run `node tools/csp-hash.js` and put the printed `'sha256-...'` values
+  into `script-src` in every page.

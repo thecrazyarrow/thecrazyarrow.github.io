@@ -8,7 +8,7 @@
    4. Videos found in assets/video
    5. Scroll fade-in + tap feedback on phones
    6. Orange sparks (home + industrial heroes)
-   7. Contact form (Formspree, or email fallback)
+   7. Contact form (Formspree)
    8. Song embed ("Twenty Three") and progress bars
 
   WHERE TEXT LIVES: every visible sentence has a data-i18n="some.key"
@@ -1448,8 +1448,8 @@ function setupTwinEgg() {
 
 
 // ===================== 7. CONTACT FORM =====================
-// Until you paste your Formspree ID into the form's action (see README),
-// pressing Send opens the visitor's email app with the message filled in.
+// Sends through Formspree (the form's action in about.html) without leaving
+// the page. If that fails, the visitor is asked to email instead.
 
 function setupContactForm() {
   const form = $('#contact-form');
@@ -1459,14 +1459,6 @@ function setupContactForm() {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const data = new FormData(form);
-
-    if (form.action.includes('YOUR_FORM_ID')) {
-      const subject = encodeURIComponent('Portfolio contact from ' + (data.get('name') || ''));
-      const body = encodeURIComponent(`${data.get('message') || ''}\n\n${data.get('name') || ''}\n${data.get('email') || ''}`);
-      location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-      return;
-    }
-
     status.textContent = t('contact.sending', 'Sending…');
     try {
       const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });

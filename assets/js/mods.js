@@ -563,11 +563,10 @@ function unleashChaos() {
   // Scramble headings that are plain text (ones with icons inside are left alone)
   const heads = $$('main h1, main h2, main h3').filter(h => h.children.length === 0 && h.textContent.trim());
   const saved = heads.map(h => h.textContent);
-  const glyphs = typeof STATIC_GLYPHS === 'string' ? STATIC_GLYPHS : '!<>-_/\\[]{}=+*^?#%01';
   const scrambleOnce = settledShare => heads.forEach((h, i) => {
     const text = saved[i];
     const settled = Math.floor(settledShare * text.length);
-    h.textContent = [...text].map((ch, j) => (ch === ' ' || j < settled ? ch : glyphs[(Math.random() * glyphs.length) | 0])).join('');
+    h.textContent = [...text].map((ch, j) => (ch === ' ' || j < settled ? ch : STATIC_GLYPHS[(Math.random() * STATIC_GLYPHS.length) | 0])).join('');
   });
 
   const start = performance.now();
