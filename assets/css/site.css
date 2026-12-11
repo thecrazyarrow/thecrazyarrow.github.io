@@ -2486,3 +2486,20 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   .term, .term.open { transition: none; }
   .chaos-piece { transition: none; }
 }
+
+
+/* ===================== 36. LIGHT MODE WEARS OFF (2 minutes back to dark) =====================
+   mods.js slowly moves every colour variable from light to dark and puts
+   "light-fading" on <html> meanwhile. These few light-mode bits use fixed colours
+   above, so while fading they follow variables that mods.js moves too. */
+html.light-fading[data-theme="light"] body:not(.theme-guitar) {
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, var(--fade-sky) 0%, transparent 60%), var(--bg);
+}
+html.light-fading[data-theme="light"] body:not(.theme-guitar) .site-header {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  box-shadow: 0 1px 0 var(--line);
+}
+html.light-fading[data-theme="light"] body:not(.theme-guitar) :is(.btn-primary, .btn-ghost:hover, .badge-solid, .lang-switch button[aria-pressed="true"]),
+html.light-fading[data-theme="light"] body:not(.theme-guitar) ::selection { color: var(--fade-on-accent); }
+html.light-fading[data-theme="light"] .theme-industrial { --surface: var(--fade-ind-surface); }
+html.light-fading[data-theme="light"] body:not(.theme-guitar) .card { box-shadow: none; }
