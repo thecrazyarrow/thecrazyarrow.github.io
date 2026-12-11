@@ -2219,3 +2219,270 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 @media (prefers-reduced-motion: reduce) {
   .static-mark .sm-text, .static-mark::after, .sm-cursor { animation: none; }
 }
+
+
+/* ===================== 35. MODS: TERMINAL, EGG HUNT, WHEELIE, CHAOS, NANI =====================
+   Everything made by assets/js/mods.js. */
+
+/* ---- Achievement note (bottom corner, so it doesn't sit on the light-mode jokes) ---- */
+.mod-toast {
+  position: fixed;
+  z-index: 90;              /* above the terminal */
+  bottom: 20px;
+  inset-inline-end: 20px;
+  max-width: min(360px, calc(100vw - 40px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--rivets), var(--surface);
+  box-shadow: var(--glow);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s var(--ease);
+}
+.mod-toast.show { opacity: 1; transform: none; }
+.mod-toast-title { display: block; color: var(--accent-light); font-weight: 400; letter-spacing: 0.02em; }
+.mod-toast-sub { display: block; color: var(--muted); }
+
+/* ---- The >_ button in the footer ---- */
+.term-launch {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0 5px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+.term-launch:hover, .term-launch:focus-visible { opacity: 1; color: var(--accent); border-color: var(--line); }
+
+/* ---- The terminal ---- */
+.term {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: 16px;
+  width: min(760px, calc(100vw - 24px));
+  height: min(400px, calc(100dvh - 120px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(11, 9, 7, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.15), var(--glow);
+  color: #f5ebe0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  direction: ltr;               /* a terminal reads left to right, even in Arabic */
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 24px);
+  transition: opacity 0.22s, transform 0.25s var(--ease), visibility 0s 0.25s;
+}
+.term.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity 0.22s, transform 0.25s var(--ease); }
+/* faint CRT scanlines */
+.term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+  color: #a8927e;
+  font-size: 0.78rem;
+}
+.term-dots { display: flex; gap: 6px; }
+.term-dots i { width: 10px; height: 10px; border-radius: 50%; background: #4a2e18; }
+.term-dots i:first-child { background: var(--accent); }
+.term-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.term-close {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.term-close:hover { color: var(--accent); }
+.term-out { flex: 1; overflow-y: auto; padding: 12px 14px 4px; overscroll-behavior: contain; }
+.term-line { white-space: pre-wrap; word-break: break-word; min-height: 1.55em; }
+.term-line a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 2px; }
+.term-ok { color: #9be37a; }
+.term-err { color: #ff6b5a; }
+.term-dim { color: #a8927e; }
+.term-accent { color: var(--accent-light); }
+.term-form { display: flex; align-items: center; gap: 8px; padding: 6px 14px 12px; }
+.term-prompt { color: var(--accent); white-space: nowrap; }
+.term-input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em);    /* 16px stops phones zooming in when you tap it */
+  caret-color: var(--accent);
+}
+
+/* ---- Konami: Ava's wheelie ---- */
+.mod-ride {
+  position: fixed;
+  z-index: 70;
+  bottom: 6px;
+  left: 0;
+  width: clamp(140px, 18vw, 220px);
+  pointer-events: none;
+  animation: ava-ride 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+.ava-body { position: relative; transform-origin: 22% 95%; animation: ava-wheelie 4.6s var(--ease) forwards; }
+.ava-bike { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.45)); }
+.ava-bike line, .ava-bike polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ava-frame  { stroke: var(--accent); stroke-width: 2.2; }
+.ava-fork   { stroke: var(--accent-light); stroke-width: 2; }
+.ava-bar    { stroke: var(--text); stroke-width: 1.8; }
+.ava-pipe   { stroke: var(--muted); stroke-width: 2.6; }
+.ava-engine { fill: var(--surface-2); stroke: var(--accent); stroke-width: 1.2; }
+.ava-fins   { stroke: var(--line); stroke-width: 1; }
+.ava-seat   { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1; }
+.ava-tank   { fill: var(--accent); }
+.ava-plate  { fill: var(--accent-light); }
+.ava-tyre   { fill: none; stroke: var(--text); stroke-width: 3; stroke-dasharray: 2.2 1.2; }
+.ava-rim    { fill: none; stroke: var(--accent); stroke-width: 0.8; }
+.ava-hub    { fill: var(--accent-light); }
+.ava-spokes { fill: var(--muted); transform-box: fill-box; transform-origin: center; animation: spin 0.28s linear infinite; }
+.ava-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 55%;
+  padding: 3px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent-light);
+  font-family: var(--font-hero);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  animation: ava-bubble 4.6s steps(1) forwards;
+}
+.ava-puff {
+  position: fixed;
+  z-index: 69;
+  width: 7px;
+  height: 7px;
+  background: rgba(var(--accent-light-rgb), 0.5);
+  pointer-events: none;
+  animation: ava-puff 0.9s ease-out forwards;
+}
+@keyframes ava-ride { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+@keyframes ava-wheelie {
+  0%, 30%  { transform: rotate(0deg); }
+  40%      { transform: rotate(-24deg); }
+  48%, 62% { transform: rotate(-20deg); }
+  72%      { transform: rotate(-26deg); }
+  82%      { transform: rotate(2deg); }
+  86%, 100% { transform: rotate(0deg); }
+}
+@keyframes ava-bubble { 0%, 36% { opacity: 0; } 37%, 78% { opacity: 1; } 79%, 100% { opacity: 0; } }
+@keyframes ava-puff {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to   { transform: translate(-30px, -26px) scale(2.4); opacity: 0; }
+}
+/* motion turned off: she just sits there and says hi */
+.mod-ride.still { left: 50%; transform: translateX(-50%); animation: none; }
+.mod-ride.still .ava-body { animation: none; }
+.mod-ride.still .ava-spokes { animation: none; }
+.mod-ride.still .ava-bubble { animation: none; opacity: 1; }
+
+/* ---- "chaos": the page falls apart ---- */
+.chaos-piece { transition: transform 0.7s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.chaos-on .chaos-piece {
+  transform: translate(var(--cx), var(--cy)) rotate(var(--cr));
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.4);
+}
+.chaos-on body { overflow-x: hidden; animation: chaos-shake 0.12s steps(2) infinite; }
+.chaos-on main { filter: hue-rotate(-12deg) saturate(1.4) contrast(1.1); }
+@keyframes chaos-shake {
+  0%   { transform: translate(2px, -1px); }
+  50%  { transform: translate(-2px, 1px); }
+  100% { transform: translate(1px, 2px); }
+}
+
+/* ---- "nani": manga impact frame ---- */
+.mod-nani {
+  position: fixed;
+  z-index: 85;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(11, 9, 7, 0.55) 0 18%, rgba(11, 9, 7, 0.9) 70%);
+  cursor: pointer;
+  animation: nani-in 0.14s ease-out;
+  transition: opacity 0.35s;
+}
+.mod-nani.out { opacity: 0; }
+.nani-lines {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--accent-light-rgb), 0.55) 0deg 1.2deg, transparent 1.2deg 5deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 16%, #000 34%);
+  mask: radial-gradient(circle, transparent 0 16%, #000 34%);
+  animation: nani-spin 0.4s steps(3) infinite;
+}
+.nani-text {
+  position: relative;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: rotate(-6deg);
+  animation: nani-slam 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both, nani-jitter 0.09s 0.35s steps(2) 12;
+}
+.nani-text b {
+  font-family: var(--font-hero);
+  font-size: clamp(3.5rem, 14vw, 10rem);
+  line-height: 0.9;
+  color: var(--text);
+  -webkit-text-stroke: 3px var(--accent);
+  text-shadow: 6px 6px 0 var(--accent), 0 0 40px rgba(var(--accent-rgb), 0.8);
+  letter-spacing: 0.04em;
+}
+.nani-text span { font-family: 'Noto Sans JP', var(--font-display); font-size: clamp(1.2rem, 4vw, 2.4rem); color: var(--accent-light); font-weight: 700; }
+@keyframes nani-in { from { opacity: 0; } }
+@keyframes nani-spin { to { transform: rotate(4deg); } }
+@keyframes nani-slam { from { transform: rotate(-6deg) scale(3.2); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+@keyframes nani-jitter { 50% { transform: rotate(-5deg) translate(3px, -2px); } }
+.mod-nani.still, .mod-nani.still .nani-lines, .mod-nani.still .nani-text { animation: none; }
+
+@media (max-width: 640px) {
+  .term { bottom: 8px; height: min(380px, calc(100dvh - 90px)); font-size: 0.8rem; }
+  .mod-toast { bottom: 12px; inset-inline-end: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .term, .term.open { transition: none; }
+  .chaos-piece { transition: none; }
+}

@@ -44,6 +44,9 @@ async function getJSON(path) {
   }
 }
 
+// Tells assets/js/mods.js that someone found an Easter egg (it keeps score)
+function eggFound(id) { document.dispatchEvent(new CustomEvent('eggfound', { detail: id })); }
+
 // Little line icons, drawn as SVG so they're sharp at any size and take the orange colour.
 const ICONS = {
   printer: '<path d="M6 3h12v4H6zM4 7h16v8H4zM7 15v6h10v-6M12 11v3"/>',
@@ -796,7 +799,7 @@ function setTheme(light) {
   syncThemeColor();
   document.dispatchEvent(new Event('themechange')); // sparks and snow pick up the new colours
   setTimeout(() => root.classList.remove('theme-switching'), 600);
-  if (light) blindCat();
+  if (light) { blindCat(); eggFound('light'); }
 }
 
 function setupLightModeEgg() {
@@ -1172,6 +1175,7 @@ function setupFooterCat() {
     const line = $('.egg-lines [data-i18n="egg.end"]');
     $('.egg-bubble', cat).textContent = line ? line.textContent : "That's it, folks!";
     cat.classList.add('show');
+    eggFound('cat');
     shown = true;
     push = 0;
     scheduleHide();
@@ -1321,6 +1325,7 @@ function setupFeaturedEgg() {
     } else {
       badge.setAttribute('data-egg', step);
       badge.textContent = FEATURED_STEPS[step];
+      if (step === 2) eggFound('featured');
     }
     badge.classList.remove('egg-pop');
     void badge.offsetWidth;                      // restart the little pop animation
@@ -1422,6 +1427,7 @@ function setupTwinEgg() {
     }
     $('.egg-twin-text', popup).textContent = TWIN_MESSAGE;
     popup.classList.add('show');
+    eggFound('twin');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hide, 6000);
   }
