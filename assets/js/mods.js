@@ -640,9 +640,125 @@ function setupSecretInputs() {
 }
 
 
+
+// ===================== 4. LIGHT MODE WEARS OFF =====================
+// Light mode doesn't last. From the moment it switches on, the page slowly
+// slides back to dark over 2 minutes: the grey-white dims towards black and
+// the sky blue warms back into orange, a tiny step every quarter second, so
+// you never see it move, you just notice it's darker. At the end it's fully
+// dark mode again. It keeps counting across pages (sessionStorage), and
+// flipping the switch back to dark yourself stops it straight away.
+const LIGHT_LIFETIME_MS = 2 * 60 * 1000;
+
+// Every colour that changes, as [light, dark]. Hex colours or "r, g, b" lists.
+// Text needs care: navy text going to cream while the page goes grey-white to
+// black would meet the page at the same grey halfway and vanish. So text gets
+// [light, dark, darkest-before-the-flip, lightest-after-the-flip]: it deepens
+// while the page dims, flips to light at the halfway point (a quick 0.6 s
+// crossfade), then settles to its dark-mode colour. Readable the whole way.
+const FADE_COLOURS = {
+  '--bg':              ['#e9edf1', '#0b0907'],
+  '--surface':         ['#f6f8fa', '#16110d'],
+  '--surface-2':       ['#e0e8ef', '#1f1812'],
+  '--line':            ['#bcd6ea', '#4a2e18'],
+  '--accent':          ['#1497e0', '#ff7a1a'],
+  '--accent-light':    ['#0a7cc0', '#ffa552'],
+  '--text':            ['#0c2238', '#f5ebe0', '#000000', '#ffffff'],
+  '--muted':           ['#4b6378', '#a8927e', '#0c2238', '#efe3d6'],
+  '--rivet-hi':        ['#d3e3ef', '#6b4426'],
+  '--rivet-lo':        ['#9cc4e0', '#3a2416'],
+  '--accent-rgb':      ['20, 151, 224', '255, 122, 26'],
+  '--accent-light-rgb':['86, 190, 245', '255, 165, 82'],
+  '--line-rgb':        ['188, 214, 234', '74, 46, 24'],
+  '--spot-core-rgb':   ['186, 230, 255', '255, 214, 170'],
+  '--spark-rgb':       ['56, 168, 235', '255, 165, 82'],
+  '--spark-glow-rgb':  ['20, 151, 224', '255, 110, 20'],
+  '--snow-rgb':        ['120, 175, 215', '255, 255, 255'],
+  // only used while fading (site.css section 36): bits that light mode draws without variables
+  '--fade-sky':        ['#d3e6f5', '#0b0907'],   // the glow at the top of the page
+  '--fade-on-accent':  ['#ffffff', '#0b0907', '#ffffff', '#0b0907'],   // text on blue/orange buttons
+  '--fade-ind-surface':['#f6f8fa', '#130f0b'],   // cards on the industrial page
+};
+
+const toRGB = v => v.startsWith('#')
+  ? [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16))
+  : v.split(',').map(Number);
+const FADE_PARSED = Object.entries(FADE_COLOURS).map(([name, [a, b, before, after]]) =>
+  [name, toRGB(a), toRGB(b), a.startsWith('#'), before && toRGB(before), after && toRGB(after)]);
+const mixRGB = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
+let fadeFlipped = false;   // has the text flipped to light yet?
+
+let fadeTimer = 0;
+let fadeApplying = false;   // true while WE change the theme, so our own event doesn't restart the clock
+
+function clearFade() {
+  clearInterval(fadeTimer);
+  fadeTimer = 0;
+  const root = document.documentElement;
+  FADE_PARSED.forEach(([name]) => root.style.removeProperty(name));
+  root.classList.remove('light-fading');
+}
+
+function fadeStep() {
+  const since = Number(sessionGet('lightSince')) || Date.now();
+  const p = Math.min((Date.now() - since) / LIGHT_LIFETIME_MS, 1);
+  // a gentle start and a gentle landing (smoothstep), steady in the middle
+  const k = p * p * (3 - 2 * p);
+  const root = document.documentElement;
+  // the text flip at halfway: switch on a short colour crossfade for it
+  if ((k >= 0.5) !== fadeFlipped) {
+    fadeFlipped = k >= 0.5;
+    root.classList.add('theme-switching');
+    setTimeout(() => root.classList.remove('theme-switching'), 650);
+  }
+  FADE_PARSED.forEach(([name, a, b, hex, before, after]) => {
+    const mix = !before ? mixRGB(a, b, k)
+      : k < 0.5 ? mixRGB(a, before, k * 2)
+      : mixRGB(after, b, (k - 0.5) * 2);
+    root.style.setProperty(name, hex ? `rgb(${mix.join(',')})` : mix.join(', '));
+  });
+  // phone browser bar follows the page colour
+  const meta = $('meta[name="theme-color"]');
+  if (meta && !document.body.classList.contains('theme-guitar')) meta.content = root.style.getPropertyValue('--bg');
+  fadeApplying = true;
+  document.dispatchEvent(new Event('themechange'));   // sparks and snow re-read their colours
+  fadeApplying = false;
+
+  if (p >= 1) {
+    clearFade();
+    fadeApplying = true;
+    setTheme(false);          // officially dark again (switch, storage, everything)
+    fadeApplying = false;
+    syncToggle();
+    sessionSet('lightSince', '');
+    modToastShow('Light mode wore off.', 'Your eyes are safe again. You\'re welcome.');
+  }
+}
+
+function startFade(fresh) {
+  if (fresh || !sessionGet('lightSince')) sessionSet('lightSince', String(Date.now()));
+  fadeFlipped = false;
+  clearInterval(fadeTimer);
+  document.documentElement.classList.add('light-fading');
+  fadeTimer = setInterval(fadeStep, 250);
+  fadeStep();
+}
+
+function setupLightFade() {
+  document.addEventListener('themechange', () => {
+    if (fadeApplying) return;
+    const light = isLight();
+    if (light && !fadeTimer) startFade(true);          // just switched on: the clock starts
+    else if (!light && fadeTimer) { clearFade(); sessionSet('lightSince', ''); }   // switched off by hand
+  });
+  // Opened a new page while light mode was still on: carry on where it was
+  if (isLight()) startFade(false);
+}
+
 // ===================== START =====================
 setupTerminal();
 setupSecretInputs();
+setupLightFade();
 
 // A hello for anyone who opens the browser's developer tools
 console.log('%cengineered by chaos', 'color:#ff7a1a;font:700 16px monospace');
