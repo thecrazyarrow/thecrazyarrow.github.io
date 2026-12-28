@@ -7,6 +7,17 @@ Private notes and the old V1 site live outside this project, in `portfolio-priva
 
 ---
 
+## The redesign, and how to undo it
+
+The site was redesigned in December 2026: flat industrial look, warm charcoal / off-white, one orange,
+Archivo for text and JetBrains Mono for labels. The words, photos, models and Easter eggs are the same.
+
+**The old site is kept, whole, in `_original/`** (and in git at commit `f788c17`). Folders starting with `_`
+aren't published. To go back, tell Claude **"rebuild to original"**, or copy the contents of `_original/`
+over the project and push.
+
+---
+
 ## Preview it on your computer
 
 The pages load text and 3D models with `fetch()`, which browsers block when you
@@ -27,8 +38,10 @@ just double-click a file. Use a tiny local server instead:
 | Japanese / Arabic text | `assets/i18n/ja.json`, `assets/i18n/ar.json` |
 | Colours, fonts, layout | `assets/css/site.css` (theme colours at the top) |
 | Menu, footer, "Hire me" band | `assets/js/site.js` → `buildChrome()` (edit once, every page updates) |
-| Terminal + Easter eggs (Konami wheelie, "chaos", "nani", egg score) | `assets/js/mods.js` (styles: `site.css` section 35) |
-| 3D viewer | `assets/js/viewer.js` (models in `models/`, see `models/README.txt`) |
+| Terminal + Easter eggs (Konami wheelie, "chaos", "nani", "blueprint", egg score) | `assets/js/mods.js` (styles: last sections of `site.css`) |
+| Fonts | `assets/fonts/` (licences next to them; SD Dystopian is only used by the Easter eggs) |
+| 3D viewer | `assets/js/viewer.js` (models in `models/`, see `models/README.txt`). It uses three.js, kept in `assets/js/three/`, so it doesn't depend on another website |
+| Link previews (WhatsApp, LinkedIn ...) | `assets/og/`, one picture per page |
 | Photos | `zynx/` (home hero) and `assets/images/...` (each folder has a README.txt) |
 | CV | `assets/resume/Aaron_Angel_Netto_CV.pdf` (keep the same file name) |
 | Logo | `assets/logo/logo.svg` (shows automatically once it exists) |
@@ -36,7 +49,7 @@ just double-click a file. Use a tiny local server instead:
 **Editing text:** change the value in `en.json`, e.g.
 `"home.now.1": "Learning Japanese"`. Keep the key (left side) the same.
 If you change English, update the same key in `ja.json` and `ar.json` too
-(anything missing there falls back to English). Run
+(anything missing there falls back to English). Use curly quotes (“ ” ’) in the text, they look better. Run
 `powershell -ExecutionPolicy Bypass -File tools\check-i18n.ps1` to list missing keys.
 
 The English inside the HTML files is only a backup for when the JSON can't load.
@@ -56,6 +69,8 @@ The English inside the HTML files is only a backup for when the JSON can't load.
 3. Same for the logo and for videos in `assets/video/`: add the file, rerun the script.
 
 Folders with no photos show a "Photo coming soon" placeholder.
+
+**YouTube videos** show a still picture; the player only loads when someone presses Play.
 
 **Videos:** `assets/video/robotic-arm.mp4` appears on the Projects page; files starting
 with `guitar` (`guitar-01.mp4` ...) appear on the Guitar page. Keep clips under ~20 MB.
@@ -132,4 +147,5 @@ The numbers (0–100) are `"growth.g1.value"` ... `"growth.g5.value"` in `en.jso
 |---|---|
 | `build-media.js` / `build-media.ps1` | Rebuilds `assets/media.json` after adding photos, videos or the logo |
 | `check-i18n.ps1` | Lists text keys missing from the Japanese/Arabic files |
-| `make-og-image.ps1` | Redraws `assets/og-image.png`, the preview image for shared links |
+| `make-og-images.js` | Makes the link preview picture of every page (`assets/og/`) from its title and photo. Run it after changing one. Needs Playwright (`npm install playwright`) |
+| `make-og-image.ps1` | The old one: draws `assets/og-image.png` in the style of the original site |

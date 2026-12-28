@@ -18,17 +18,29 @@
   <meta property="og:title" content="Guitar Era | Aaron Angel Netto">
   <meta property="og:description" content="First song 'Twenty Three', coming soon.">
   <meta property="og:url" content="https://thecrazyarrow.com/guitar.html">
-  <meta property="og:image" content="https://thecrazyarrow.com/assets/og-image.png">
+  <meta property="og:image" content="https://thecrazyarrow.com/assets/og/guitar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Aaron playing guitar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0a0710">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202612111200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=202612281800">
   <script>
     document.documentElement.classList.add('js');
-    try { if (sessionStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); var l = localStorage.getItem('lang'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'ja') { document.documentElement.lang = 'ja'; } } catch (e) {}
+    try {
+      var r = document.documentElement;
+      if (sessionStorage.getItem('theme') === 'light') r.setAttribute('data-theme', 'light');
+      var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+      if (l === 'ar' || l === 'ja') {
+        r.lang = l;
+        if (l === 'ar') r.dir = 'rtl';
+        r.classList.add('lang-wait');                       // no flash of English first (site.css section 14)
+        setTimeout(function () { r.classList.remove('lang-wait'); }, 1500);
+      }
+    } catch (e) {}
   </script>
   <link rel="canonical" href="https://thecrazyarrow.com/guitar.html">
   <!-- Structured data: tells search engines and AI assistants who this site is about (schema.org) -->
@@ -47,20 +59,19 @@
 
   <main id="main">
     <!-- ===================== HERO: the music photo is the star of this page =====================
-         The big photo is picked with data-pick (a file in assets/images/music). To use a
-         different one, change data-pick here AND data-skip in the gallery at the bottom. -->
-    <section class="hero hero-music" aria-labelledby="guitar-title">
-      <div class="hero-photo is-empty" data-folder="assets/images/music"
-           data-pick="assets/images/music/WhatsApp Image 2026-11-19 at 11.40.44 PM.jpeg" role="img"
-           data-i18n-attr="aria-label:guitar.photoAlt" aria-label="Aaron playing guitar"></div>
-      <div class="container">
-        <div class="hero-text">
-          <span class="eyebrow" data-i18n="guitar.eyebrow">Guitar era · singer-songwriter</span>
-          <h1 id="guitar-title" data-i18n="guitar.title">From first chords to my own songs</h1>
-          <p class="lead" data-i18n="guitar.lead">Self-taught in 1.8 years on a Yamaha C40, out of pure ego. Building things is one way I make something from nothing. Writing songs is the other.</p>
-          <div class="btn-row">
-            <a href="#song" class="btn btn-primary" data-i18n="guitar.hero.cta">My first song</a>
-          </div>
+         To use a different photo, change <source>, <img> and data-pick here AND data-skip in
+         the gallery at the bottom. -->
+    <section class="hero-music container" aria-labelledby="guitar-title">
+      <div class="hero-photo" data-folder="assets/images/music" data-pick="assets/images/music/WhatsApp Image 2026-11-19 at 11.40.44 PM.jpeg">
+        <picture><source srcset="assets/images/music/WhatsApp%20Image%202026-11-19%20at%2011.40.44%20PM.webp" type="image/webp">
+          <img src="assets/images/music/WhatsApp%20Image%202026-11-19%20at%2011.40.44%20PM.jpeg" width="740" height="1012" data-i18n-attr="alt:guitar.photoAlt" alt="Aaron playing guitar" fetchpriority="high"></picture>
+      </div>
+      <div>
+        <span class="eyebrow" data-i18n="guitar.eyebrow">Guitar era · singer-songwriter</span>
+        <h1 id="guitar-title" data-i18n="guitar.title">From first chords to my own songs</h1>
+        <p class="lead" data-i18n="guitar.lead">Self-taught in 1.8 years on a Yamaha C40, out of pure ego. Building things is one way I make something from nothing. Writing songs is the other.</p>
+        <div class="btn-row">
+          <a href="#song" class="btn btn-primary" data-i18n="guitar.hero.cta">My first song</a>
         </div>
       </div>
     </section>
@@ -72,32 +83,32 @@
         <span class="eyebrow" data-i18n="guitar.song.eyebrow">First original song</span>
         <h2 class="song-title" id="song-title">Twenty Three</h2>
         <span class="badge badge-solid song-soon" data-i18n="guitar.song.soon">Coming soon</span>
-        <p class="song-soon" style="margin-top:16px" data-i18n="guitar.song.text">My first song, still being written. It'll play right here when it's out.</p>
+        <p class="song-soon" data-i18n="guitar.song.text">My first song, still being written. It’ll play right here when it’s out.</p>
         <div class="song-embed"></div>
       </div>
     </section>
 
-    <!-- ===================== THE GUITAR + JOURNEY ===================== -->
-    <section class="section container" data-decor aria-labelledby="journey-title">
-      <div class="split">
-        <article class="card reveal">
-          <span class="card-icon" data-icon="guitar"></span>
-          <span class="eyebrow" data-i18n="guitar.gear.eyebrow">The guitar</span>
-          <h3>Yamaha C40</h3>
-          <p data-i18n="guitar.gear.text">A classical guitar, and the one I learned everything on.</p>
-        </article>
-
-        <div class="reveal">
-          <span class="eyebrow" data-i18n="guitar.journey.eyebrow">The journey</span>
-          <h2 id="journey-title" data-i18n="guitar.journey.title">Self-taught in 1.8 years, out of spite</h2>
-          <ol class="timeline" style="margin-top:20px">
-            <li><span class="when" data-i18n="guitar.tl.1when">Where it started</span><span class="what" data-i18n="guitar.tl.1">A guy in college told me not to touch his guitar. So I taught myself.</span></li>
-            <li><span class="when" data-i18n="guitar.tl.2when">Every day after</span><span class="what" data-i18n="guitar.tl.2">First chords on my own Yamaha C40, one song at a time</span></li>
-            <li><span class="when" data-i18n="guitar.tl.3when">Along the way</span><span class="what" data-i18n="guitar.tl.3">Taught myself to sing too. Not the best. Don't care.</span></li>
-            <li class="now"><span class="when" data-i18n="guitar.tl.4when">1.8 years in</span><span class="what" data-i18n="guitar.tl.4">Writing my own songs, starting with "Twenty Three"</span></li>
-          </ol>
-        </div>
+    <!-- ===================== THE JOURNEY ===================== -->
+    <section class="section container rail" aria-labelledby="journey-title">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="guitar.journey.eyebrow">The journey</span>
+        <h2 id="journey-title" data-i18n="guitar.journey.title">Self-taught in 1.8 years, out of spite</h2>
       </div>
+      <ol class="timeline rail-body reveal">
+        <li><span class="when" data-i18n="guitar.tl.1when">Where it started</span><span class="what" data-i18n="guitar.tl.1">A guy in college told me not to touch his guitar. So I taught myself.</span></li>
+        <li><span class="when" data-i18n="guitar.tl.2when">Every day after</span><span class="what" data-i18n="guitar.tl.2">First chords on my own Yamaha C40, one song at a time</span></li>
+        <li><span class="when" data-i18n="guitar.tl.3when">Along the way</span><span class="what" data-i18n="guitar.tl.3">Taught myself to sing too. Not the best. Don’t care.</span></li>
+        <li class="now"><span class="when" data-i18n="guitar.tl.4when">1.8 years in</span><span class="what" data-i18n="guitar.tl.4">Writing my own songs, starting with “Twenty Three”</span></li>
+      </ol>
+    </section>
+
+    <!-- ===================== THE GUITAR ===================== -->
+    <section class="section container rail" aria-labelledby="gear-title">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="guitar.gear.eyebrow">The guitar</span>
+        <h2 id="gear-title">Yamaha C40</h2>
+      </div>
+      <p class="lead rail-body reveal" data-i18n="guitar.gear.text">A classical guitar, and the one I learned everything on.</p>
     </section>
 
     <!-- ===================== CLIPS (hidden until there are videos) ===================== -->
@@ -123,7 +134,7 @@
 
   <div id="site-cta"></div>
   <div id="site-footer"></div>
-  <script src="assets/js/site.js?v=202612111200" defer></script>
-  <script src="assets/js/mods.js?v=202612111200" defer></script>
+  <script src="assets/js/site.js?v=202612281800" defer></script>
+  <script src="assets/js/mods.js?v=202612281800" defer></script>
 </body>
 </html>

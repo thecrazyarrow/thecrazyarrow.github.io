@@ -15,22 +15,34 @@
   <meta property="og:title" content="3D Modelling & Manufacturing | Aaron Angel Netto">
   <meta property="og:description" content="Bringing discontinued parts back.">
   <meta property="og:url" content="https://thecrazyarrow.com/manufacturing.html">
-  <meta property="og:image" content="https://thecrazyarrow.com/assets/og-image.png">
+  <meta property="og:image" content="https://thecrazyarrow.com/assets/og/manufacturing.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A 3D model of the Monster can holder">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b0907">
+  <meta name="theme-color" content="#171614">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202612111200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=202612281800">
   <script>
     document.documentElement.classList.add('js');
-    try { if (sessionStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); var l = localStorage.getItem('lang'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'ja') { document.documentElement.lang = 'ja'; } } catch (e) {}
+    try {
+      var r = document.documentElement;
+      if (sessionStorage.getItem('theme') === 'light') r.setAttribute('data-theme', 'light');
+      var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+      if (l === 'ar' || l === 'ja') {
+        r.lang = l;
+        if (l === 'ar') r.dir = 'rtl';
+        r.classList.add('lang-wait');                       // no flash of English first (site.css section 14)
+        setTimeout(function () { r.classList.remove('lang-wait'); }, 1500);
+      }
+    } catch (e) {}
   </script>
   <script type="importmap">
     { "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+        "three": "./assets/js/three/three.module.min.js",
+        "three/addons/": "./assets/js/three/addons/" } }
   </script>
   <link rel="canonical" href="https://thecrazyarrow.com/manufacturing.html">
   <!-- Structured data: tells search engines and AI assistants who this site is about (schema.org) -->
@@ -54,13 +66,82 @@
       <p class="lead" data-i18n="mfg.lead">From a measurement and a broken part to a finished replacement: CAD, prototyping, testing and production.</p>
     </section>
 
+    <!-- ===================== MODEL LIBRARY ===================== -->
+    <section class="section container" aria-labelledby="lib-title">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="mfg.lib.eyebrow">Interactive model library</span>
+        <h2 id="lib-title" data-i18n="mfg.lib.title">Spin the models</h2>
+        <p data-i18n="common.viewerHint">Drag to rotate · scroll or pinch to zoom · double-click to reset</p>
+      </div>
+
+      <!-- data-up="y": this file was exported Y-up, so it needs this to stand upright -->
+      <div class="grid models">
+        <article class="card model-card reveal">
+          <div class="model-frame" data-model="models/splendor%20rally%20visor.stl" data-color="#d0cbc0">
+            <p class="viewer-status" data-i18n="viewer.loading">Loading model…</p>
+            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
+            <button class="viewer-btn" type="button" aria-label="Fullscreen" data-icon="full"></button>
+          </div>
+          <h3 data-i18n="mfg.lib.visor">Splendor Rally Visor</h3>
+          <p data-i18n="mfg.lib.visorText">A rally-style visor for Ava, my Hero Splendor.</p>
+          <ul class="chips model-stats"></ul>
+        </article>
+
+        <article class="card model-card reveal">
+          <div class="model-frame" data-model="models/3d%20forge%20monster%20can.stl" data-color="#f26a1b" data-up="y">
+            <p class="viewer-status" data-i18n="viewer.loading">Loading model…</p>
+            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
+            <button class="viewer-btn" type="button" aria-label="Fullscreen" data-icon="full"></button>
+          </div>
+          <h3 data-i18n="mfg.lib.can">Monster Can Holder</h3>
+          <p data-i18n="mfg.lib.canText">A handlebar can holder, now riding on Toraa.</p>
+          <ul class="chips model-stats"></ul>
+        </article>
+
+        <article class="card model-card reveal">
+          <div class="model-frame" data-model="models/STRATOCASTER%20INSPIRED%20GUITAR%20BODY.stl" data-color="#f26a1b">
+            <p class="viewer-status" data-i18n="viewer.loading">Loading model…</p>
+            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
+            <button class="viewer-btn" type="button" aria-label="Fullscreen" data-icon="full"></button>
+          </div>
+          <h3 data-i18n="mfg.lib.guitar">Guitar Body</h3>
+          <p data-i18n="mfg.lib.guitarText">The Stratocaster-inspired body from my guitar project, fully modelled in Fusion and not printed yet.</p>
+          <ul class="chips model-stats"></ul>
+        </article>
+
+        <article class="card model-card reveal">
+          <div class="model-frame" data-model="models/AUXILLARY%20LIGHT%20COVER%20FOR%20KTM%20390%20ENDURO%20R%20.stl" data-color="#f26a1b">
+            <p class="viewer-status" data-i18n="viewer.loading">Loading model…</p>
+            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
+            <button class="viewer-btn" type="button" aria-label="Fullscreen" data-icon="full"></button>
+          </div>
+          <h3 data-i18n="mfg.lib.ktm">KTM 390 Enduro R Auxiliary Light Cover</h3>
+          <p data-i18n="mfg.lib.ktmText">A custom cover for the auxiliary lights on a KTM 390 Enduro R.</p>
+          <ul class="chips model-stats"></ul>
+        </article>
+
+        <article class="card model-card reveal">
+          <div class="model-frame" data-model="models/GEAR%20KNOB%20FOR%20XUV%20500%20MAHINDRA.stl" data-color="#d0cbc0">
+            <p class="viewer-status" data-i18n="viewer.loading">Loading model…</p>
+            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
+            <button class="viewer-btn" type="button" aria-label="Fullscreen" data-icon="full"></button>
+          </div>
+          <h3 data-i18n="mfg.lib.knob">Mahindra XUV500 Gear Knob</h3>
+          <p data-i18n="mfg.lib.knobText">A custom gear knob designed for the Mahindra XUV500.</p>
+          <ul class="chips model-stats"></ul>
+        </article>
+      </div>
+    </section>
+
     <!-- ===================== THE BUSINESS ===================== -->
-    <section class="section container" style="padding-top:20px" aria-labelledby="biz-title">
-      <article class="card reveal">
+    <section class="section container rail" aria-labelledby="biz-title">
+      <div class="section-head reveal">
         <span class="eyebrow" data-i18n="mfg.biz.eyebrow">2025 – August 2026 · A completed chapter</span>
         <h2 id="biz-title" data-i18n="mfg.biz.title">My 3D printing business</h2>
-        <p data-i18n="mfg.biz.intro">Vehicle owners and machinery users kept running into the same wall: replacement parts that were discontinued or simply unavailable. So I founded an independent FDM 3D printing business serving clients in India and internationally.</p>
-        <ul class="bullets" style="margin-top:18px">
+      </div>
+      <div class="rail-body reveal">
+        <p class="lead" data-i18n="mfg.biz.intro">Vehicle owners and machinery users kept running into the same wall: replacement parts that were discontinued or simply unavailable. So I founded an independent FDM 3D printing business serving clients in India and internationally.</p>
+        <ul class="bullets" style="margin-top:32px">
           <li data-i18n="mfg.biz.b1">Designed custom and replacement parts in Fusion for motorcycles, cars and obsolete machinery</li>
           <li data-i18n="mfg.biz.b2">Reverse-engineered discontinued components where no drawings existed</li>
           <li data-i18n="mfg.biz.b3">Handled quotes, sourcing, production, quality checks and shipping</li>
@@ -74,103 +155,33 @@
           <li><span data-i18n="mfg.flow.6">Refinement</span></li>
           <li><span data-i18n="mfg.flow.7">Final part</span></li>
         </ol>
-        <blockquote class="quote" data-i18n="mfg.biz.quote">"I learned how to identify a real market problem, develop a solution and deliver it to a real customer."</blockquote>
-      </article>
+        <blockquote class="quote" style="margin-bottom:0" data-i18n="mfg.biz.quote">“I learned how to identify a real market problem, develop a solution and deliver it to a real customer.”</blockquote>
+      </div>
     </section>
 
     <!-- ===================== SKILLS CARDS ===================== -->
     <section class="section container" aria-label="Manufacturing skills">
-      <div class="grid">
+      <div class="grid grid-3">
         <article class="card reveal">
-          <span class="card-icon" data-icon="cube"></span>
           <h3 data-i18n="mfg.abs.title">Rapid prototyping with ABS</h3>
           <p data-i18n="mfg.abs.text">Print settings tuned per material and per geometry, with parts designed for strength and manufacturability from the first sketch.</p>
         </article>
         <article class="card reveal">
-          <span class="card-icon" data-icon="sprout"></span>
           <h3 data-i18n="mfg.acetone.title">Acetone vapour smoothing</h3>
           <p data-i18n="mfg.acetone.text">Every order shipped with a free acetone vapour-smoothed figurine, a small signature touch.</p>
         </article>
         <article class="card reveal">
-          <span class="card-icon" data-icon="layers"></span>
           <h3 data-i18n="mfg.cad.title">Self-taught CAD &amp; FEA</h3>
           <p data-i18n="mfg.cad.text">I learned Fusion from scratch, and use FreeCAD FEA to check loads, constraints, stress distribution and deformation as part of every design iteration.</p>
         </article>
       </div>
-      <blockquote class="quote reveal" data-i18n="mfg.cad.quote">"I don't wait until I know everything before starting a project. I learn what I need, apply it, test it and improve."</blockquote>
-    </section>
-
-    <!-- ===================== MODEL LIBRARY ===================== -->
-    <section class="section container" aria-labelledby="lib-title">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="mfg.lib.eyebrow">Interactive model library</span>
-        <h2 id="lib-title" data-i18n="mfg.lib.title">Spin the models</h2>
-        <p data-i18n="common.viewerHint">Drag to rotate · scroll or pinch to zoom · double-click to reset</p>
-      </div>
-
-      <!-- data-up="y": this file was exported Y-up, so it needs this to stand upright -->
-      <div class="grid">
-        <article class="card model-card reveal">
-          <div class="model-frame" data-model="models/splendor%20rally%20visor.stl" data-color="#c9ccd4">
-            <p class="viewer-status">Loading model…</p>
-            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
-            <button class="viewer-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
-          </div>
-          <h3 data-i18n="mfg.lib.visor">Splendor Rally Visor</h3>
-          <p data-i18n="mfg.lib.visorText">A rally-style visor for Ava, my Hero Splendor.</p>
-          <ul class="chips model-stats"></ul>
-        </article>
-
-        <article class="card model-card reveal">
-          <div class="model-frame" data-model="models/3d%20forge%20monster%20can.stl" data-color="#ff7a1a" data-up="y">
-            <p class="viewer-status">Loading model…</p>
-            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
-            <button class="viewer-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
-          </div>
-          <h3 data-i18n="mfg.lib.can">Monster Can Holder</h3>
-          <p data-i18n="mfg.lib.canText">A handlebar can holder, now riding on Toraa.</p>
-          <ul class="chips model-stats"></ul>
-        </article>
-
-        <article class="card model-card reveal">
-          <div class="model-frame" data-model="models/STRATOCASTER%20INSPIRED%20GUITAR%20BODY.stl" data-color="#e8641a">
-            <p class="viewer-status">Loading model…</p>
-            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
-            <button class="viewer-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
-          </div>
-          <h3 data-i18n="mfg.lib.guitar">Guitar Body</h3>
-          <p data-i18n="mfg.lib.guitarText">The Stratocaster-inspired body from my guitar project, fully modelled in Fusion and not printed yet.</p>
-          <ul class="chips model-stats"></ul>
-        </article>
-
-        <article class="card model-card reveal">
-          <div class="model-frame" data-model="models/AUXILLARY%20LIGHT%20COVER%20FOR%20KTM%20390%20ENDURO%20R%20.stl" data-color="#ff7a1a">
-            <p class="viewer-status">Loading model…</p>
-            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
-            <button class="viewer-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
-          </div>
-          <h3 data-i18n="mfg.lib.ktm">KTM 390 Enduro R Auxiliary Light Cover</h3>
-          <p data-i18n="mfg.lib.ktmText">A custom cover for the auxiliary lights on a KTM 390 Enduro R.</p>
-          <ul class="chips model-stats"></ul>
-        </article>
-
-        <article class="card model-card reveal">
-          <div class="model-frame" data-model="models/GEAR%20KNOB%20FOR%20XUV%20500%20MAHINDRA.stl" data-color="#c9ccd4">
-            <p class="viewer-status">Loading model…</p>
-            <p class="viewer-tap" data-i18n="common.tapToRotate">Tap to rotate</p>
-            <button class="viewer-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
-          </div>
-          <h3 data-i18n="mfg.lib.knob">Mahindra XUV500 Gear Knob</h3>
-          <p data-i18n="mfg.lib.knobText">A custom gear knob designed for the Mahindra XUV500.</p>
-          <ul class="chips model-stats"></ul>
-        </article>
-      </div>
+      <blockquote class="quote reveal" data-i18n="mfg.cad.quote">“I don’t wait until I know everything before starting a project. I learn what I need, apply it, test it and improve.”</blockquote>
     </section>
 
     <!-- ===================== WHAT'S NEXT ===================== -->
-    <section class="section container" style="padding-top:0">
-      <article class="card reveal" style="border-color:var(--accent)">
-        <span class="eyebrow" data-i18n="mfg.next.eyebrow">What's next</span>
+    <section class="section container">
+      <article class="card current-role reveal" style="margin-bottom:0">
+        <span class="eyebrow" data-i18n="mfg.next.eyebrow">What’s next</span>
         <h3 data-i18n="mfg.next.title">Building a 3D print farm in India for motorcycle parts.</h3>
       </article>
     </section>
@@ -179,8 +190,8 @@
   <div id="site-cta"></div>
   <div id="site-footer"></div>
 
-  <script src="assets/js/site.js?v=202612111200" defer></script>
-  <script src="assets/js/mods.js?v=202612111200" defer></script>
-  <script type="module" src="assets/js/viewer.js?v=202612111200"></script>
+  <script src="assets/js/site.js?v=202612281800" defer></script>
+  <script src="assets/js/mods.js?v=202612281800" defer></script>
+  <script type="module" src="assets/js/viewer.js?v=202612281800"></script>
 </body>
 </html>

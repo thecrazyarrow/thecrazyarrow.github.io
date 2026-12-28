@@ -10,22 +10,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="meta.growth.title">Growth Log | Aaron Angel Netto</title>
-  <meta name="description" data-i18n-attr="content:meta.growth.desc" content="What I'm still building: degree, software skills, Japanese, industry experience and certifications, and the plan for each.">
+  <meta name="description" data-i18n-attr="content:meta.growth.desc" content="What I’m still building: degree, software skills, Japanese, industry experience and certifications, and the plan for each.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Growth Log | Aaron Angel Netto">
   <meta property="og:description" content="What I'm working on.">
   <meta property="og:url" content="https://thecrazyarrow.com/growth.html">
-  <meta property="og:image" content="https://thecrazyarrow.com/assets/og-image.png">
+  <meta property="og:image" content="https://thecrazyarrow.com/assets/og/growth.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="What I’m still building">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b0907">
+  <meta name="theme-color" content="#171614">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202612111200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=202612281800">
   <script>
     document.documentElement.classList.add('js');
-    try { if (sessionStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); var l = localStorage.getItem('lang'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'ja') { document.documentElement.lang = 'ja'; } } catch (e) {}
+    try {
+      var r = document.documentElement;
+      if (sessionStorage.getItem('theme') === 'light') r.setAttribute('data-theme', 'light');
+      var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+      if (l === 'ar' || l === 'ja') {
+        r.lang = l;
+        if (l === 'ar') r.dir = 'rtl';
+        r.classList.add('lang-wait');                       // no flash of English first (site.css section 14)
+        setTimeout(function () { r.classList.remove('lang-wait'); }, 1500);
+      }
+    } catch (e) {}
   </script>
   <link rel="canonical" href="https://thecrazyarrow.com/growth.html">
   <!-- Structured data: tells search engines and AI assistants who this site is about (schema.org) -->
@@ -45,65 +57,76 @@
   <main id="main">
     <section class="page-hero container">
       <span class="eyebrow" data-i18n="growth.eyebrow">Growth log</span>
-      <h1 data-i18n="growth.title">What I'm still building</h1>
-      <p class="lead" data-i18n="growth.lead">An honest list of the gaps I'm closing right now. Not apologies: work in progress, with a plan for each.</p>
+      <h1 data-i18n="growth.title">What I’m still building</h1>
+      <p class="lead" data-i18n="growth.lead">An honest list of the gaps I’m closing right now. Not apologies: work in progress, with a plan for each.</p>
     </section>
 
-    <section class="section container" style="padding-top:20px" aria-label="Gaps">
-      <div class="grid">
+    <section class="section container" aria-label="Gaps">
+      <h2 class="sr-only" data-i18n="nav.growth">Growth Log</h2>
+      <div class="rows">
         <article class="card gap-card reveal">
-          <h3 data-i18n="growth.g1.title">Degree completion</h3>
+          <div>
+            <h3 data-i18n="growth.g1.title">Degree completion</h3>
+            <div class="progress" data-i18n-attr="data-value:growth.g1.value" data-value="90"><span></span></div>
+            <p class="progress-label" data-i18n="growth.g1.label">Coursework done · certificate pending</p>
+          </div>
           <dl>
             <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g1.gap">Coursework is complete; the final certification is still pending.</dd></div>
             <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g1.why">Engineering employers usually look for the completed degree.</dd></div>
-            <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g1.plan">Complete the remaining university steps and get the certificate, however long it takes. I don't give up on things.</dd></div>
+            <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g1.plan">Complete the remaining university steps and get the certificate, however long it takes. I don’t give up on things.</dd></div>
           </dl>
-          <div class="progress" data-i18n-attr="data-value:growth.g1.value" data-value="90"><span></span></div>
-          <p class="progress-label" data-i18n="growth.g1.label">Coursework done · certificate pending</p>
         </article>
 
         <article class="card gap-card reveal">
-          <h3 data-i18n="growth.g2.title">Software &amp; web development</h3>
+          <div>
+            <h3 data-i18n="growth.g2.title">Software &amp; web development</h3>
+            <div class="progress" data-i18n-attr="data-value:growth.g2.value" data-value="35"><span></span></div>
+            <p class="progress-label" data-i18n="growth.g2.label">Learning by building</p>
+          </div>
           <dl>
-            <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g2.gap">I'm strong on hardware and still building my coding skills.</dd></div>
+            <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g2.gap">I’m strong on hardware and still building my coding skills.</dd></div>
             <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g2.why">Modern hardware runs on software, from firmware to the tools around it.</dd></div>
             <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g2.plan">Build real things in code. This website is part of the plan.</dd></div>
           </dl>
-          <div class="progress" data-i18n-attr="data-value:growth.g2.value" data-value="35"><span></span></div>
-          <p class="progress-label" data-i18n="growth.g2.label">Learning by building</p>
         </article>
 
         <article class="card gap-card reveal">
-          <h3 data-i18n="growth.g3.title">Japanese</h3>
+          <div>
+            <h3 data-i18n="growth.g3.title">Japanese</h3>
+            <div class="progress" data-i18n-attr="data-value:growth.g3.value" data-value="10"><span></span></div>
+            <p class="progress-label" data-i18n="growth.g3.label">Target: JLPT N3/N2 by December 2027</p>
+          </div>
           <dl>
-            <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g3.gap">I'm learning Japanese from zero.</dd></div>
+            <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g3.gap">I’m learning Japanese from zero.</dd></div>
             <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g3.why">A new language, learned from zero, is its own kind of build.</dd></div>
             <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g3.plan">Daily study, aiming for JLPT N3/N2.</dd></div>
           </dl>
-          <div class="progress" data-i18n-attr="data-value:growth.g3.value" data-value="10"><span></span></div>
-          <p class="progress-label" data-i18n="growth.g3.label">Target: JLPT N3/N2 by December 2027</p>
         </article>
 
         <article class="card gap-card reveal">
-          <h3 data-i18n="growth.g4.title">Formal industry experience</h3>
+          <div>
+            <h3 data-i18n="growth.g4.title">Formal industry experience</h3>
+            <div class="progress" data-i18n-attr="data-value:growth.g4.value" data-value="25"><span></span></div>
+            <p class="progress-label" data-i18n="growth.g4.label">Looking for the right role</p>
+          </div>
           <dl>
             <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g4.gap">Most of my engineering work so far has been self-run or project-based, not inside a company.</dd></div>
             <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g4.why">Companies work with processes, standards and teams that you only learn from the inside.</dd></div>
             <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g4.plan">Land an engineering role and bring the hands-on experience with me.</dd></div>
           </dl>
-          <div class="progress" data-i18n-attr="data-value:growth.g4.value" data-value="25"><span></span></div>
-          <p class="progress-label" data-i18n="growth.g4.label">Looking for the right role</p>
         </article>
 
         <article class="card gap-card reveal">
-          <h3 data-i18n="growth.g5.title">Certifications</h3>
+          <div>
+            <h3 data-i18n="growth.g5.title">Certifications</h3>
+            <div class="progress" data-i18n-attr="data-value:growth.g5.value" data-value="15"><span></span></div>
+            <p class="progress-label" data-i18n="growth.g5.label">Getting started</p>
+          </div>
           <dl>
             <div><dt data-i18n="growth.gap">The gap</dt><dd data-i18n="growth.g5.gap">Strong practical CAD, FEA and manufacturing skills, but few formal certificates yet.</dd></div>
-            <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g5.why">A certificate lets an employer trust a skill before they've seen it in action.</dd></div>
+            <div><dt data-i18n="growth.why">Why it matters</dt><dd data-i18n="growth.g5.why">A certificate lets an employer trust a skill before they’ve seen it in action.</dd></div>
             <div><dt data-i18n="growth.plan">The plan</dt><dd data-i18n="growth.g5.plan">Turn the skills I already use every day into recognised certifications.</dd></div>
           </dl>
-          <div class="progress" data-i18n-attr="data-value:growth.g5.value" data-value="15"><span></span></div>
-          <p class="progress-label" data-i18n="growth.g5.label">Getting started</p>
         </article>
       </div>
     </section>
@@ -114,23 +137,23 @@
         <span class="eyebrow" data-i18n="growth.goals.eyebrow">Goals</span>
         <h2 id="goals-title" data-i18n="growth.goals.title">Where this is heading</h2>
       </div>
-      <div class="grid grid-2">
-        <article class="card reveal" style="border-color:var(--accent)">
+      <div class="grid">
+        <article class="card goal goal-main reveal">
           <span class="badge badge-solid" data-i18n="growth.goals.mainTag">Main goal</span>
-          <h3 style="margin-top:14px" data-i18n="growth.goals.main">Build an engineering career</h3>
+          <h3 data-i18n="growth.goals.main">Build an engineering career</h3>
         </article>
-        <article class="card reveal">
+        <article class="card goal reveal">
           <span class="badge" data-i18n="growth.goals.sideTag">Side goal</span>
-          <h3 style="margin-top:14px" data-i18n="growth.goals.side">Build a 3D print farm in India for motorcycle parts</h3>
+          <h3 data-i18n="growth.goals.side">Build a 3D print farm in India for motorcycle parts</h3>
         </article>
       </div>
-      <blockquote class="quote reveal" data-i18n="growth.closing">"Everything else on this site started out on a list like this."</blockquote>
+      <blockquote class="quote reveal" style="margin-bottom:0" data-i18n="growth.closing">“Everything else on this site started out on a list like this.”</blockquote>
     </section>
   </main>
 
   <div id="site-cta"></div>
   <div id="site-footer"></div>
-  <script src="assets/js/site.js?v=202612111200" defer></script>
-  <script src="assets/js/mods.js?v=202612111200" defer></script>
+  <script src="assets/js/site.js?v=202612281800" defer></script>
+  <script src="assets/js/mods.js?v=202612281800" defer></script>
 </body>
 </html>

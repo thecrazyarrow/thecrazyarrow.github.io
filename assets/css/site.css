@@ -1,83 +1,127 @@
 /*
   ============================================================
-  site.css : how the whole V2 site LOOKS
+  site.css : how the whole site LOOKS (the "drawing office" design)
   ============================================================
   One stylesheet for every page. Sections:
-    1. Theme variables        8. Galleries & placeholders
-    2. Reset & basics         9. Page-specific blocks
-    3. Typography            10. 3D viewer
-    4. Buttons, chips, badges 11. Page variants (industrial, guitar, growth)
-    5. Header & nav          12. Right-to-left (Arabic) fixes
-    6. Cards (hover-lift)    13. Reduced motion
-    7. Timelines & flows     14. Small screens
+    1. Theme colours, fonts, spacing     9. Galleries & lightbox
+    2. Reset & basics                   10. 3D viewer
+    3. Type                             11. Page blocks (home, projects, content,
+    4. Buttons, lists, badges               industrial, garage, guitar, growth, about)
+    5. Header & menu                    12. Contact, "Hire me" band, footer, 404
+    6. Page tops & sections             13. Arabic (right to left)
+    7. Rows (.card)                     14. Reveal, reduced motion, big screens
+    8. Timelines, flows, tables         15+ Easter eggs, holiday season, terminal
 
-  NEW in V2: "logical properties". Instead of margin-left we write
-  margin-inline-start, which means "the side where text STARTS".
-  In English that's the left; in Arabic (right-to-left) it's the
-  right. So most of the layout mirrors itself for Arabic for free.
+  Three rules hold it together:
+    - Hairlines instead of boxes. A ".card" is a row between two thin lines.
+    - One accent (orange), used only for: the main button, the current page,
+      links on hover, and small gears.
+    - Photos have hard edges and no filters.
+
+  "Logical properties" (margin-inline-start instead of margin-left) mirror the
+  layout for Arabic automatically.
+
+  The design before this one is kept in _original/ (see README).
 */
 
-
-/* SD Dystopian (demo licence, from fontspace.com): letters only, no numbers or punctuation,
-   so anything it lacks falls back to Orbitron automatically. Used for --font-hero. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;          /* one file, every weight and width */
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {                       /* just → ← ★ (1 KB), so they look the same on every phone and computer */
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-symbols.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+2190, U+2192, U+2605;
+}
+/* Arial, stretched to Archivo's size, stands in while Archivo loads, so nothing jumps when it arrives */
+@font-face { font-family: 'Archivo Fallback'; src: local('Arial'), local('Liberation Sans'); size-adjust: 101%; ascent-override: 87%; descent-override: 21%; line-gap-override: 0%; }
+/* Only used by the Easter eggs (chaos, NANI, BRAAAP), so it only downloads when one goes off */
 @font-face {
   font-family: 'SD Dystopian';
   src: url('../fonts/sd-dystopian.otf') format('opentype');
   font-display: swap;
 }
 
-/* ===================== 1. THEME VARIABLES ===================== */
+
+/* ===================== 1. THEME ===================== */
 :root {
-  --bg: #0b0907;              /* deep warm black */
-  --surface: #16110d;         /* cards */
-  --surface-2: #1f1812;       /* raised bits inside cards */
-  --line: #4a2e18;            /* orange-brown hairlines */
-  --accent: #ff7a1a;            /* the main accent */
-  --accent-light: #ffa552;      /* hover / highlights */
-  --text: #f5ebe0;            /* warm off-white */
-  --muted: #a8927e;           /* secondary text */
-  --glow: 0 18px 48px -18px rgba(var(--accent-rgb), 0.45);
+  /* dark (the default) */
+  --bg: #171614;                 /* deep charcoal */
+  --surface: #1f1e1b;            /* the few things that need a fill */
+  --surface-2: #2a2824;
+  --line: #3a3732;               /* hairlines */
+  --text: #ece8df;               /* off-white */
+  --muted: #a39d92;              /* secondary text */
+  --accent: #f26a1b;             /* industrial orange: fills and marks */
+  --accent-light: #ff9450;       /* the same orange, readable as text */
+  --on-accent: #171614;          /* text on an orange fill */
+  --accent-rgb: 242, 106, 27;    /* same colours as numbers, for rgba() */
+  --accent-light-rgb: 255, 148, 80;
+  --spark-rgb: 255, 165, 82;     /* read by site.js for the grinder sparks */
+  --spark-glow-rgb: 255, 110, 20;
+  --snow-rgb: 255, 255, 255;
+  color-scheme: dark;
 
-  /* The same colours as plain numbers, so rgba() can fade them (rgba(var(--accent-rgb), 0.3)).
-     A page theme (like the purple guitar page) changes these and every glow follows. */
-  --accent-rgb: 255, 122, 26;
-  --accent-light-rgb: 255, 165, 82;
-  --line-rgb: 74, 46, 24;
-  --rivet-hi: #6b4426;
-  --rivet-lo: #3a2416;
-  --brand-icon: var(--gear-icon);   /* the logo always keeps its gear, even on themed pages */
-  --spot-core-rgb: 255, 214, 170;   /* the hot centre of the card spotlight (section 25) */
+  --font-display: 'Archivo', 'Archivo Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Archivo', 'Archivo Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-hero: 'SD Dystopian', 'Archivo', sans-serif;   /* Easter eggs only */
 
-  /* ---- "Gears era" pieces ----
-     --gear-icon is a tiny gear drawn in SVG. CSS uses it as a MASK: the
-     element is painted orange, and the mask cuts it into a gear shape.
-     Used for bullets, timeline dots, labels and the logo. */
+  /* type scale */
+  --t-mono: 0.8125rem;           /* 13px labels */
+  --t-small: 0.9375rem;
+  --t-body: 1.0625rem;
+  --t-lead: clamp(1.15rem, 1.5vw, 1.4rem);
+  --t-h3: clamp(1.25rem, 1.6vw, 1.5rem);
+  --t-h2: clamp(1.75rem, 3vw, 2.75rem);
+  --t-h1: clamp(2.5rem, 6.2vw, 6rem);
+
+  /* spacing */
+  --gutter: clamp(20px, 4vw, 64px);
+  --gap: clamp(20px, 2.6vw, 40px);
+  --section: clamp(64px, 9vw, 136px);
+  --max: 1440px;
+  --header: 60px;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: 0 18px 44px -18px rgba(90, 34, 4, 0.6);      /* tinted with the orange, not plain black */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* a tiny gear, used as a mask for the logo, bullets and band */
   --gear-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='5.6' fill='none' stroke='%23000' stroke-width='4'/%3E%3Cg fill='%23000'%3E%3Crect x='-1.8' y='-10' width='3.6' height='5'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(45)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(90)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(135)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(180)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(225)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(270)'/%3E%3Crect x='-1.8' y='-10' width='3.6' height='5' transform='rotate(315)'/%3E%3C/g%3E%3C/svg%3E");
-
-  /* Rivets: four little bolt heads in the corners of every card, like a
-     riveted steel plate. Each radial-gradient draws one dot. */
-  --rivet: radial-gradient(circle, var(--rivet-hi) 0 1.2px, var(--rivet-lo) 1.6px 3px, transparent 3.4px);
-  --rivets:
-    var(--rivet) 6px 6px / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) 6px / 12px 12px no-repeat,
-    var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
-
-  --font-hero: 'SD Dystopian', 'Orbitron', 'Oxanium', 'Segoe UI', Arial, sans-serif;
-  --font-display: 'Oxanium', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Exo 2', 'Segoe UI', Arial, sans-serif;
-  --font-mono: 'Share Tech Mono', Consolas, monospace;
-
-  --radius: 10px;               /* tighter corners: machined, not bubbly */
-  --radius-sm: 8px;
-  --max: 1160px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* a soft "settle" curve for animations */
 }
 
-/* Japanese and Arabic get fonts that actually contain their letters.
-   site.js loads these fonts only when you switch language. */
-html[lang="ja"] { --font-body: 'Noto Sans JP', 'Exo 2', sans-serif; --font-display: 'Noto Sans JP', 'Oxanium', sans-serif; --font-hero: 'SD Dystopian', 'Noto Sans JP', 'Orbitron', sans-serif; }
-html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Exo 2', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Oxanium', sans-serif; --font-hero: 'SD Dystopian', 'IBM Plex Sans Arabic', 'Orbitron', sans-serif; }
+/* Light mode. You still have to get past the switch first (site.js → setupLightModeEgg),
+   and it still wears off after 2 minutes (mods.js → FADE_COLOURS, keep both in step). */
+html[data-theme="light"] {
+  --bg: #f3f1eb;                 /* warm off-white */
+  --surface: #eae7df;
+  --surface-2: #dedad0;
+  --line: #cfcabf;
+  --text: #1a1917;               /* near-black */
+  --muted: #625e56;
+  --accent-light: #a8420a;       /* darker, so orange text stays readable on white */
+  --accent-light-rgb: 168, 66, 10;
+  --spark-rgb: 255, 165, 82;
+  --snow-rgb: 163, 157, 146;
+  --shadow: 0 18px 44px -20px rgba(168, 66, 10, 0.4);
+  color-scheme: light;
+}
+
+/* Japanese and Arabic letters (site.js loads these fonts only when needed) */
+html[lang="ja"] { --font-body: 'Archivo', 'Noto Sans JP', sans-serif; --font-display: 'Archivo', 'Noto Sans JP', sans-serif; --font-mono: 'JetBrains Mono', 'Noto Sans JP', monospace; }
+html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Archivo', sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Archivo', sans-serif; --font-mono: 'IBM Plex Sans Arabic', 'JetBrains Mono', monospace; }
 
 
 /* ===================== 2. RESET & BASICS ===================== */
@@ -85,1008 +129,761 @@ html[lang="ar"] { --font-body: 'IBM Plex Sans Arabic', 'Exo 2', sans-serif; --fo
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;            /* jump links stop below the sticky header */
+  scrollbar-gutter: stable;            /* the page doesn't shift sideways when the scrollbar comes and goes */
+  scrollbar-color: var(--muted) var(--bg);
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  scroll-padding-top: 76px;            /* jump links stop below the sticky header */
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;   /* no grey flash on tap: cards give their own feedback */
+  -webkit-tap-highlight-color: transparent;
 }
-
 body {
   font-family: var(--font-body);
-  background-color: var(--bg);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  background: var(--bg);
   color: var(--text);
-  line-height: 1.7;
-  font-size: 1.02rem;
-  overflow-x: hidden;                  /* nothing may cause sideways scrolling on phones */
+  overflow-x: hidden;
+  font-variant-numeric: slashed-zero;
 }
-
+@supports (overflow: clip) { body { overflow-x: clip; } }
 img, video, canvas, iframe { display: block; max-width: 100%; }
+img { height: auto; }
 a { color: inherit; text-decoration: none; }
 ul, ol { list-style: none; }
-button, input, textarea, select { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 strong { font-weight: 600; color: var(--text); }
+[hidden] { display: none !important; }
 
-/* NEW: :focus-visible shows a ring only for keyboard users (not mouse clicks).
-   A clear focus ring is essential for people who navigate with Tab. */
-:focus-visible {
-  outline: 2px solid var(--accent-light);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
-::selection { background: var(--accent); color: var(--bg); }
-
-/* Hidden "Skip to content" link that appears when you press Tab */
-.skip-link {
+.skip-link {                           /* appears when a keyboard user presses Tab */
   position: absolute;
   inset-inline-start: 16px;
   top: 0;
-  transform: translateY(-150%);        /* hidden above the screen until a keyboard user tabs to it */
+  transform: translateY(-150%);
   z-index: 100;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
   padding: 10px 16px;
-  border-radius: var(--radius-sm);
   font-weight: 600;
 }
 .skip-link:focus { transform: translateY(12px); }
 
-.container {
-  width: 100%;
-  max-width: var(--max);
-  margin-inline: auto;                 /* centred */
-  padding-inline: 20px;
-}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.section { padding-block: 88px; }
-.section + .section { padding-top: 24px; }
-
-/* Visually hidden but still read by screen readers */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
-}
+.container { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 
 
-/* ===================== 3. TYPOGRAPHY ===================== */
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  font-weight: 700;
-}
+/* ===================== 3. TYPE ===================== */
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: var(--t-h1); font-weight: 700; font-stretch: 112%; line-height: 0.98; letter-spacing: -0.035em; overflow-wrap: break-word; }
+h2 { font-size: var(--t-h2); font-stretch: 106%; }
+h3 { font-size: var(--t-h3); line-height: 1.25; letter-spacing: -0.012em; }
+h4 { font-size: 1rem; letter-spacing: 0; }
 
-h1 { font-size: clamp(2.5rem, 7vw, 4.8rem); text-transform: uppercase; letter-spacing: 0.01em; }
-h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 18px; }
-h3 { font-size: 1.22rem; margin-bottom: 8px; }
-h4 { font-size: 1rem; margin-bottom: 6px; }
+p { color: var(--muted); max-width: 66ch; text-wrap: pretty; }
+p + p { margin-top: 1em; }
+.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 46ch; }
 
-p { color: var(--muted); }
-p + p { margin-top: 14px; }
-
-/* Small orange "eyebrow" label above headings */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 12px;
+/* small technical labels */
+.eyebrow, .tagline-small {
   display: block;
-}
-/* a small gear in front of every label */
-.eyebrow::before {
-  content: '';
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-inline-end: 0.55em;
-  vertical-align: -0.15em;
-  background: currentColor;
-  -webkit-mask: var(--gear-icon) center / contain no-repeat;
-  mask: var(--gear-icon) center / contain no-repeat;
-}
-.currently .eyebrow::before { display: none; }
-
-/* NEW: @keyframes describes an animation. "spin" = one full turn. */
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.lead {
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  max-width: 680px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--t-mono);
+  line-height: 1.5;
+  color: var(--muted);
 }
 
-.section-head { margin-bottom: 36px; max-width: 760px; }
-
-/* The big italic quotes */
+/* pull quotes, in my own words */
 .quote {
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.3rem, 3vw, 2rem);
-  line-height: 1.4;
-  color: var(--accent-light);
-  border-inline-start: 3px solid var(--accent);
-  padding-inline-start: 22px;
-  margin-block: 36px;
-  max-width: 860px;
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.3vw, 2.1rem);
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  color: var(--text);
+  max-width: 30em;
+  margin-block: clamp(32px, 4vw, 56px);
+  text-wrap: balance;
 }
 
-.note {
-  font-size: 0.85rem;
-  font-family: var(--font-mono);
-  color: var(--muted);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  margin-top: 18px;
+/* hanging quotes: the mark sits outside the edge, so the words line up with everything above.
+   (-0.42em = exactly how wide the “ is in Archivo) */
+.quote { text-indent: -0.417em; }
+.hang { text-indent: -0.394em; }
+html[lang="ja"] :is(.quote, .hang) { text-indent: -0.5em; }
+html[lang="ar"] :is(.quote, .hang) { text-indent: -0.6em; }
+
+.note { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); margin-top: 24px; }
+
+/* key phrases of my story: an underline that reads like a marker stroke */
+.about-story strong, .hero-body .lead strong {
+  font-weight: 500;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* The brand mark: "engineered by chaos" */
-.brandmark {
-  font-family: var(--font-mono);
-  color: var(--accent);
-  letter-spacing: 0.22em;
-  text-transform: lowercase;
-}
 
-
-/* ===================== 4. BUTTONS, CHIPS, BADGES ===================== */
+/* ===================== 4. BUTTONS, LISTS, BADGES ===================== */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border-radius: var(--radius-sm);       /* squared-off, like a machine button */
+  justify-content: center;
+  min-height: 50px;
+  padding: 12px 26px;
+  border: 1px solid var(--line);
   font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   font-weight: 600;
-  border: 1.5px solid var(--accent);
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;             /* a button's words never break onto two lines */
   cursor: pointer;
-  transition: transform 0.25s var(--ease), background-color 0.25s, color 0.25s, box-shadow 0.25s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
-.btn:hover, .btn:focus-visible { transform: translateY(-3px); box-shadow: var(--glow); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn-ghost:hover { border-color: var(--text); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
-.btn-primary { background: var(--accent); color: var(--bg); }
-.btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+/* tools and materials: a plain run of words, separated by slashes.
+   Every word brings its own slash in front; the ones at the start of a line are cut off. */
+.chips { --sep: 2.1em; display: flex; flex-wrap: wrap; gap: 4px 0; margin-inline-start: calc(-1 * var(--sep)); clip-path: inset(-4px -4px -4px var(--sep)); font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); line-height: 1.7; color: var(--muted); }
+[dir="rtl"] .chips { clip-path: inset(-4px var(--sep) -4px -4px); }
+.chips li::before { content: '/'; content: '/' / ''; display: inline-block; width: var(--sep); text-align: center; color: var(--accent); }
+.chips-large { --sep: 0.95em; font-family: var(--font-display); font-size: clamp(1.35rem, 2.5vw, 2.25rem); font-weight: 550; line-height: 1.35; letter-spacing: -0.02em; color: var(--text); }
+.chips-large li::before { font-weight: 400; }
 
-.btn-ghost { background: transparent; color: var(--accent); }
-.btn-ghost:hover { background: var(--accent); color: var(--bg); }
+.badge { display: inline-block; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); line-height: 1.5; color: var(--muted); }
+.badge-solid { color: var(--accent-light); }
 
-.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips li {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  padding: 6px 12px;
-  border-radius: 4px;                   /* square tags, like stamped metal labels */
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  transition: border-color 0.2s, color 0.2s;
-}
-.chips li:hover { border-color: var(--accent); color: var(--accent-light); }
-
-.badge {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  padding: 3px 11px;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-.badge-solid { background: var(--accent); color: var(--bg); }
-
-
-/* ===================== 5. HEADER & NAV ===================== */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(11, 9, 7, 0.86);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.6);
-}
-
-.header-inner {
-  max-width: 1400px;                   /* the header is wider than the page, so the full menu fits (section 33 widens it more) */
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 64px;
-}
-
-/* Text logo (used until assets/logo/logo.svg exists) */
-.brand { display: flex; flex-direction: column; line-height: 1.1; flex-shrink: 0; }
-.brand-main {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.02rem;
-  letter-spacing: 0.01em;
-  color: var(--text);
-}
-.brand-main b { color: var(--accent); font-weight: 700; }
-/* a small gear before the logo text, turning slowly (faster on hover) */
-.brand-gear {
-  display: inline-block;
-  width: 0.95em;
-  height: 0.95em;
-  margin-inline-end: 0.4em;
-  vertical-align: -0.12em;
-  background: var(--accent);
-  -webkit-mask: var(--brand-icon) center / contain no-repeat;
-  mask: var(--brand-icon) center / contain no-repeat;
-  animation: spin 10s linear infinite;
-}
-.brand:hover .brand-gear { animation-duration: 1.5s; }
-.brand-sub { padding-inline-start: 1.55em; }   /* lines up under the text, not the gear */
-.brand-sub {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.28em;
-  color: var(--accent);
-  text-transform: lowercase;
-  margin-top: 3px;
-}
-.brand img { height: 40px; width: auto; }
-
-.nav { display: flex; align-items: center; gap: 14px; order: 1; margin-inline-start: auto; }   /* order + auto margin: menu sits right, before the light-mode switch */
-.nav-links { display: flex; gap: 2px; }
-.nav-links a {
-  display: block;
-  padding: 8px 7px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  color: var(--muted);
-  white-space: nowrap;
-  transition: color 0.2s, background-color 0.2s;
-}
-.nav-links a:hover { color: var(--accent-light); }
-.nav-links a[aria-current="page"] { color: var(--accent); background: rgba(var(--accent-rgb), 0.08); }
-
-.nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.btn-hire { padding: 8px 16px; font-size: 0.88rem; white-space: nowrap; }
-
-/* EN / 日本語 / عربي */
-.lang-switch {
-  display: flex;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px;
-}
-.lang-switch button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.78rem;
-  padding: 5px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-  color: var(--muted);
-  transition: background-color 0.2s, color 0.2s;
-}
-.lang-switch button:hover { color: var(--accent-light); }
-.lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 600; }
-
-.menu-toggle {
-  display: none;
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  width: 42px;
-  height: 42px;
-  cursor: pointer;
-  color: var(--accent);
-  font-size: 1.3rem;
-}
-
-
-/* ===================== 6. CARDS (hover-lift) ===================== */
-.card {
-  position: relative;
-  background: var(--rivets), var(--surface);   /* rivets on top of the plate colour */
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 26px;
-  transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s;
-}
-
-/* The lift: on mouse hover, on keyboard focus inside the card,
-   and ".is-tapped" which site.js adds for a moment when you tap on a phone. */
-.card:hover,
-.card:focus-within,
-.card.is-tapped {
-  transform: translateY(-6px);
-  border-color: var(--accent);
-  box-shadow: var(--glow);
-}
-
-.card p { font-size: 0.97rem; }
-.card ul.bullets { margin-top: 10px; }
-
-/* A whole card that's a link */
-a.card { display: block; }
-.card-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;              /* NEW: centres the icon both ways in one line */
-  background: rgba(var(--accent-rgb), 0.1);
-  color: var(--accent);
-  margin-bottom: 16px;
-}
-.card-icon svg { width: 22px; height: 22px; }
-.card-arrow {
-  position: absolute;
-  top: 24px;
-  inset-inline-end: 24px;
-  color: var(--accent);
-  transition: transform 0.3s var(--ease);
-}
-.card:hover .card-arrow { transform: translateX(4px); }
-
-.grid {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  /* NEW: min(100%, 300px) means "300px, unless the screen is narrower" so a
-     card can never overflow a small phone. */
-}
-.grid-2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
-
-/* Bullet lists inside cards, with small orange diamonds */
-.bullets li {
-  position: relative;
-  padding-inline-start: 20px;
-  color: var(--muted);
-  margin-bottom: 6px;
-  font-size: 0.96rem;
-}
-.bullets li::before {              /* a tiny orange gear instead of a dot */
+/* bullet lists: a tiny gear that turns when you point at the row */
+.bullets { display: grid; gap: 10px; }
+.bullets li { position: relative; padding-inline-start: 24px; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
+.bullets li::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  top: 0.5em;
+  top: 0.48em;
   width: 11px;
   height: 11px;
+  background: var(--muted);
+  -webkit-mask: var(--gear-icon) center / contain no-repeat;
+  mask: var(--gear-icon) center / contain no-repeat;
+  transition: transform 0.6s var(--ease), background-color 0.3s;
+}
+.card:hover .bullets li::before { transform: rotate(90deg); background: var(--accent); }
+
+
+/* ===================== 5. HEADER & MENU =====================
+   Computers (1200px+): two lines. The logo line scrolls away, the page links stay.
+   Phones and tablets: one line with a menu button that opens a full list. */
+/* site.js draws the header; its space is kept free until then, so the page never jumps */
+#site-header:empty { height: calc(var(--header) + 1px); }
+@media (min-width: 1200px) { #site-header:empty { height: calc(var(--header) + 47px); } }
+.site-header { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; gap: 16px; min-height: var(--header); }
+
+.brand { display: inline-flex; flex-direction: column; line-height: 1.15; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.brand-main { position: relative; font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-size: 1.0625rem; letter-spacing: -0.02em; white-space: nowrap; }
+.brand-main b { font-weight: inherit; }
+.brand-gear {                           /* turns slowly, faster when you point at it */
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-inline-end: 0.45em;
+  vertical-align: -0.12em;
   background: var(--accent);
   -webkit-mask: var(--gear-icon) center / contain no-repeat;
   mask: var(--gear-icon) center / contain no-repeat;
-  transition: transform 0.6s var(--ease);
+  animation: spin 14s linear infinite;
 }
-.card:hover .bullets li::before { transform: rotate(90deg); }   /* the gears turn when you hover the card */
+.brand:hover .brand-gear { animation-duration: 2s; }
+.brand-sub { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; color: var(--muted); padding-inline-start: 1.95em; }
+.brand img { height: 40px; width: auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
+.nav-links a { color: var(--muted); transition: color 0.2s; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); }
 
-/* ===================== 7. TIMELINES & FLOWS ===================== */
-
-/* Vertical timeline: a orange line with dots */
-.timeline {
-  position: relative;
-  border-inline-start: 2px solid var(--line);
-  padding-inline-start: 28px;
-  display: grid;
-  gap: 26px;
-  max-width: 760px;
-}
-.timeline li { position: relative; }
-.timeline li::before {               /* each stop on the line is a gear */
-  content: '';
-  position: absolute;
-  inset-inline-start: -39px;
-  top: 4px;
-  width: 20px;
-  height: 20px;
-  background: var(--accent);
-  -webkit-mask: var(--gear-icon) center / contain no-repeat;
-  mask: var(--gear-icon) center / contain no-repeat;
-}
-.timeline li.now::before { animation: spin 6s linear infinite; }   /* "now" keeps turning */
-.timeline .when {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--accent);
-  letter-spacing: 0.06em;
-  display: block;
-}
-.timeline .what { color: var(--text); }
-
-/* Step flow: Concept → Design → Build ... */
-.flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 8px;
-  align-items: center;
-  margin-block: 20px;
-}
-.flow li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.88rem;
-}
-.flow li span {
-  border: 1px solid var(--accent);
-  color: var(--accent-light);
-  background: rgba(var(--accent-rgb), 0.06);
-  border-radius: 999px;
-  padding: 6px 14px;
-}
-.flow li:not(:last-child)::after { content: '→'; color: var(--accent); }
-
-
-/* ===================== 8. GALLERIES & PLACEHOLDERS ===================== */
-.gallery {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  margin-top: 24px;
-}
-/* A single-photo slot (About) fills its whole column instead of being a small tile */
-.gallery[data-limit="1"] {
-  grid-template-columns: 1fr;
-}
-
-.gallery button {                  /* each photo is a button that opens the lightbox */
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  padding: 0;
-  background: var(--surface);
-  cursor: zoom-in;
-  aspect-ratio: 4 / 3;
-  transition: transform 0.3s var(--ease), border-color 0.3s;
-}
-.gallery button:hover { transform: translateY(-4px); border-color: var(--accent); }
-.gallery picture { display: block; width: 100%; height: 100%; }
-.gallery img { width: 100%; height: 100%; object-fit: cover; }
-
-/* "tall" galleries (the bikes): portrait boxes for phone photos, three across */
-.gallery.tall { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
-.gallery.tall button, .gallery.tall .ph { aspect-ratio: 3 / 4; }
-
-/* A single photo (About) is shown whole, not cropped to a box */
-.gallery[data-limit="1"] button { aspect-ratio: auto; }
-.gallery[data-limit="1"] img { height: auto; }
-
-/* "Photo coming soon": shown when a folder has no images yet */
-.ph {
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background:
-    radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.08), transparent 70%),
-    var(--surface);
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 8px;
-  color: var(--accent);
-  text-align: center;
-  padding: 16px;
-}
-.ph svg { width: 30px; height: 30px; opacity: 0.8; }
-.ph span { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--muted); }
-
-/* Lightbox: the big photo view. NEW: <dialog> is a built-in pop-up element. */
-.lightbox {
-  border: none;
-  background: transparent;
-  max-width: 94vw;
-  max-height: 92vh;
-  margin: auto;
-}
-.lightbox::backdrop { background: rgba(6, 4, 3, 0.92); }
-.lightbox img { max-width: 94vw; max-height: 86vh; border-radius: var(--radius-sm); margin: 0 auto; }
-.lightbox button {
-  display: block;
-  margin: 12px auto 0;
+.lang-switch { display: flex; gap: 4px; }
+.lang-switch button {
   background: none;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: 999px;
-  padding: 6px 18px;
+  border: 0;
   cursor: pointer;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  transition: color 0.2s;
 }
+.lang-switch button:hover, .lang-switch button[aria-pressed="true"] { color: var(--text); }
+.lang-switch button[aria-pressed="true"] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.lang-switch button[lang="ja"] { font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif; }
+.lang-switch button[lang="ar"] { font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
 
+.menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -10px; background: none; border: 0; cursor: pointer; }
+.menu-bars { display: grid; gap: 6px; width: 24px; }
+.menu-bars i { display: block; height: 2px; background: currentColor; transition: transform 0.25s var(--ease), opacity 0.2s; }
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-/* ===================== 9. PAGE-SPECIFIC BLOCKS ===================== */
-
-/* --- Home hero --- */
-.hero {
-  position: relative;
-  min-height: calc(100vh - 64px);
-  min-height: calc(100svh - 64px);   /* NEW: svh = "small viewport height", ignores phone address bars */
-  display: grid;
-  align-items: center;
-  overflow: hidden;
-  isolation: isolate;                /* keeps the z-index layers below contained in the hero */
-}
-
-.hero-photo {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: min(62%, 62.5rem);          /* on very wide screens it would run under the text (rem: scales on 4K) */
-  z-index: -2;
-  background-size: cover;
-  background-position: center 72%;  /* low enough to keep the grinder and sparks in the frame */
-  /* NEW: mask-image fades the photo itself into the black page. Black in a
-     mask = visible, transparent = invisible. Two masks are combined: a fade
-     from the text side, and a fade at the bottom, so there's no hard edge. */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.7) 20%, #000 42%), linear-gradient(to top, transparent 0%, #000 14%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.7) 20%, #000 42%), linear-gradient(to top, transparent 0%, #000 14%);
-  mask-composite: intersect;
-}
-
-/* Placeholder "photo" when zynx/ is empty: a warm glow like a grinder's sparks */
-.hero-photo.is-empty {
-  background:
-    radial-gradient(ellipse 45% 40% at 62% 52%, rgba(var(--accent-light-rgb), 0.22), transparent 70%),
-    radial-gradient(ellipse 70% 60% at 70% 60%, rgba(var(--accent-rgb), 0.10), transparent 75%);
-}
-
-/* width/height 100%: a canvas is 300×150 by default unless told otherwise */
-.sparks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-
-/* ---- The turning gears (drawn by site.js → addGears) ----
-   A cluster of real interlocking gears sits in the corner of every
-   page header. They mesh properly: a small gear turns faster than a big one. */
-.gears {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  top: -70px;
-  /* push the cluster out to the edge of the SCREEN, not the centred content box */
-  inset-inline-end: min(-90px, calc((100% - 100vw) / 2 - 60px));
-  width: min(560px, 75vw);
-  opacity: 0.9;
-}
-.gears svg { width: 100%; height: auto; overflow: visible; }
-.gear-body {
-  fill: rgba(var(--accent-rgb), 0.045);
-  stroke: rgba(var(--accent-rgb), 0.38);
-  stroke-width: 1.3;
-  fill-rule: evenodd;               /* NEW: makes the inner circles into holes */
-}
-.gear-axle { fill: rgba(var(--accent-rgb), 0.45); }
-/* Home hero: the gears sit in the bottom corner, under the faded edge of the photo */
-.hero .gears { top: auto; bottom: -170px; inset-inline-end: -110px; width: min(520px, 80vw); opacity: 0.75; }
-/* Once the hero photo is in, the gears move to the bottom-left so they never sit on the photo */
-@media (min-width: 1025px) {
-  .hero:not(:has(.hero-photo.is-empty)) .gears { inset-inline-end: auto; inset-inline-start: -230px; bottom: -250px; width: 440px; opacity: 0.5; }
-}
-@media (max-width: 860px) {
-  /* quieter, smaller and further into the corner on phones, so they stay out from behind the headings */
-  .gears { opacity: 0.4; width: 300px; top: -150px; inset-inline-end: -130px; }
-  .hero .gears { opacity: 0.4; }
-}
-
-.hero-text { max-width: 38.75rem; padding-block: 60px; }   /* rem: grows with the text on big screens */
-.hero h1 { margin-block: 18px 10px; }
-.hero .tagline {
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
-  color: var(--text);
-  font-weight: 500;
-}
-.hero .brandmark { display: block; margin-top: 14px; font-size: 0.95rem; }
-
-/* --- Inner page heroes --- */
-.page-hero {
-  padding-block: 92px 40px;
-  position: relative;
-  overflow: visible;                 /* let the gears and glow spill past the centred box (no hard edge) */
-  isolation: isolate;                /* keeps the glow and sparks behind the text, inside the hero */
-}
-.page-hero::before {                 /* a soft orange glow in the corner */
-  content: '';
-  position: absolute;
-  inset-inline-end: -10%;
-  top: -40%;
-  width: 60%;
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.12), transparent 65%);
-  z-index: -1;
-}
-.page-hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); margin-bottom: 14px; }
-
-/* --- "Currently" strip --- */
-.currently {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 22px;
-  padding: 18px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.currently .eyebrow { margin: 0; }
-.currently li { color: var(--text); display: flex; align-items: center; gap: 8px; }
-.currently li:not(.eyebrow)::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2.4s ease-in-out infinite;
-}
-@keyframes pulse { 50% { opacity: 0.35; } }
-
-/* --- Projects: big panels that open --- */
-/* NEW: <details> + <summary> is a built-in open/close box. No JS needed. */
-.project { padding: 0; overflow: hidden; }
-.project > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 28px;
-  display: grid;
-  gap: 10px;
-}
-.project > summary::-webkit-details-marker { display: none; }
-.project-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.project-title h3 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); }
-.project .toggle {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--accent);
-  margin-top: 4px;
-}
-.project .toggle::after { content: ' +'; }
-.project[open] .toggle::after { content: ' −'; }
-.project-body { padding: 0 28px 30px; border-top: 1px solid var(--line); padding-top: 26px; }
-.project.featured { grid-column: 1 / -1; border-color: var(--accent); }
-.project.featured > summary { padding: 38px 32px; }
-.project:hover, .project:focus-within { transform: translateY(-4px); }
-.project[open]:hover,
-.project[open]:focus-within { transform: none; }   /* don't float the open panel while reading */
-
-.ppr { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-block: 10px 24px; }
-.ppr > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 18px; border: 1px solid rgba(var(--line-rgb), 0.6); }
-.ppr h4 { color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
-
-.stack-row { margin-top: 18px; }
-
-/* --- Two columns (garage, about) --- */
-.split { display: grid; gap: 28px; grid-template-columns: 1fr 1fr; align-items: start; }
-.bike-head { margin-bottom: 18px; }
-.bike-head .nick { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); line-height: 1; }
-.bike-col { display: grid; gap: 16px; }
-.tagline-small { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); display: block; margin-bottom: 6px; }
-
-/* --- Growth log --- */
-.gap-card dl { display: grid; gap: 12px; margin-top: 12px; }
-.gap-card dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.gap-card dd { color: var(--muted); font-size: 0.95rem; }
-.progress {
-  height: 10px;
-  border-radius: 3px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  margin-top: 18px;
-  overflow: hidden;
-}
-/* The fill looks like a moving conveyor belt: diagonal stripes sliding along */
-.progress span {
-  display: block;
-  height: 100%;
-  width: 0;                          /* site.js sets the real width */
-  background:
-    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.22) 0 6px, transparent 6px 12px),
-    linear-gradient(90deg, var(--accent), var(--accent-light));
-  background-size: 17px 17px, auto;
-  transition: width 1.2s var(--ease);
-  animation: conveyor 1.2s linear infinite;
-}
-@keyframes conveyor { to { background-position: 17px 0, 0 0; } }
-.progress-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
-
-/* --- Song panel --- */
-.song-panel {
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: clamp(26px, 5vw, 48px);
-  background: radial-gradient(circle at 20% 0%, rgba(var(--accent-rgb), 0.14), transparent 60%), var(--surface);
-  text-align: center;
-}
-.song-title { font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 4rem); color: var(--accent-light); margin-block: 6px 12px; }
-.song-embed { margin-top: 24px; border-radius: var(--radius-sm); overflow: hidden; }
-.song-embed iframe { width: 100%; border: 0; }
-
-/* --- Videos (from V1) --- */
-.video-frame { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); background: #000; }
-.video-frame iframe, .video-frame video { width: 100%; height: 100%; border: 0; }
-.video-vertical { aspect-ratio: 9 / 16; }
-.shorts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); margin-top: 20px; }
-
-/* --- Contact form --- */
-.contact-grid { display: grid; gap: 28px; grid-template-columns: 1fr 1.3fr; align-items: start; }
-.contact-links { display: grid; gap: 12px; }
-.contact-links a { display: flex; align-items: center; gap: 10px; color: var(--text); word-break: break-word; }
-.contact-links a:hover { color: var(--accent-light); }
-.contact-links svg { width: 20px; height: 20px; color: var(--accent); flex-shrink: 0; }
-
-.form { display: grid; gap: 14px; }
-.form label { display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
-.form input, .form textarea {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  color: var(--text);
-  transition: border-color 0.2s;
-}
-.form input:focus, .form textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
-.form textarea { min-height: 140px; resize: vertical; }
-.form-status { font-size: 0.9rem; color: var(--accent-light); min-height: 1.4em; }
-
-/* --- Facts list (About) --- */
-.facts { display: grid; gap: 14px; }
-.facts dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.facts dd { color: var(--text); }
-
-
-/* --- "Hire me" band at the bottom of every page --- */
-.cta-band {
-  margin-block: 40px 80px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: clamp(28px, 6vw, 56px);
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(var(--accent-rgb), 0.16), transparent 65%),
-    var(--surface);
-}
-.cta-band h2 { margin-bottom: 10px; }
-.cta-band p { margin-inline: auto; max-width: 560px; }
-.cta-band .btn-row { justify-content: center; }
-
-/* --- Footer --- */
-.site-footer { border-top: 1px solid var(--line); padding-block: 44px 32px; }
-.footer-inner { display: grid; gap: 24px 48px; grid-template-columns: 1fr auto; align-items: start; }
-.footer-inner a { color: var(--muted); }
-.footer-inner a:hover { color: var(--accent-light); }
-.footer-links { display: grid; gap: 6px; font-size: 0.92rem; }
-/* The footer description uses the same small code-style font as the © line */
-.copyright, .footer-note { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.7; color: var(--muted); }
-.copyright { margin-top: 28px; }
-.footer-note { margin-top: 14px; max-width: 360px; }
-
-/* --- 404 --- */
-.lost { min-height: 70vh; display: grid; place-items: center; text-align: center; }
-.lost .code { font-family: var(--font-mono); font-size: clamp(4rem, 18vw, 9rem); color: var(--accent); line-height: 1; }
-
-
-/* ===================== 10. 3D VIEWER (assets/js/viewer.js) ===================== */
-.model-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: radial-gradient(circle at 50% 35%, #26180e, var(--bg) 75%);
-  cursor: grab;
-}
-.model-frame:active { cursor: grabbing; }
-.model-frame canvas { width: 100%; height: 100%; }
-.model-frame:fullscreen { aspect-ratio: auto; border-radius: 0; border: none; }
-.viewer-status {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  text-align: center; padding: 16px;
-  font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted);
-  pointer-events: none;
-}
-.model-frame.is-missing .viewer-status { align-items: flex-end; color: var(--accent); }
-.viewer-status[hidden] { display: none; }
-.viewer-btn {
-  position: absolute; top: 10px; inset-inline-end: 10px;
-  width: 34px; height: 34px; border-radius: 8px;
-  border: 1px solid var(--line); background: rgba(11, 9, 7, 0.75);
-  color: var(--accent); cursor: pointer;
-}
-.viewer-btn:hover { border-color: var(--accent); }
-.model-card { padding: 12px 12px 22px; }
-.model-card .model-frame { margin-bottom: 16px; }
-.model-card > :not(.model-frame) { margin-inline: 10px; }
-.model-card:hover { transform: none; }   /* no wobble while dragging a model */
-.model-stats { margin-top: 12px; }
-.viewer-hint { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
-
-
-/* ===================== 11. PAGE VARIANTS =====================
-   Each page's <body> has a class like "theme-industrial". */
-
-/* Industrial: grittier. A subtle noise texture and harder edges. */
-.theme-industrial {
-  --surface: #130f0b;
-  --radius: 10px;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.48 0 0 0 0 0.1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.theme-industrial .page-hero { min-height: 52vh; display: flex; align-items: center; }
-.theme-industrial .page-hero::before { background: radial-gradient(circle, rgba(255, 110, 20, 0.18), transparent 65%); }
-.theme-industrial .card { border-top: 2px solid var(--accent); }
-.theme-industrial h1 { text-transform: uppercase; letter-spacing: 0.01em; }
-.repair-card .eyebrow::before {      /* text tag instead of the gear here */
-  content: '[FIX] ';
-  -webkit-mask: none; mask: none;
-  background: none;
-  width: auto; height: auto;
-  margin: 0;
-  vertical-align: baseline;
-}
-
-/* Guitar: softer and warmer */
-.theme-guitar {
-  --surface: #1a120b;
-  --radius: 20px;
-  background: radial-gradient(ellipse at 50% -10%, #2e1708 0%, var(--bg) 55%) fixed, var(--bg);
-}
-.theme-guitar .card { border-color: rgba(var(--accent-rgb), 0.3); }
-
-/* Growth: quieter, less glow */
-.theme-growth { --glow: 0 12px 30px -16px rgba(var(--accent-rgb), 0.3); }
-.theme-growth .page-hero::before { opacity: 0.5; }
-
-
-/* ===================== 12. RIGHT-TO-LEFT (Arabic) =====================
-   Logical properties already mirror most things. These are the rest. */
-[dir="rtl"] .flow li:not(:last-child)::after { content: '←'; }
-[dir="rtl"] .card:hover .card-arrow { transform: translateX(-4px); }
-[dir="rtl"] .card-arrow { transform: scaleX(-1); }
-[dir="rtl"] .hero-photo {
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.7) 20%, #000 42%), linear-gradient(to top, transparent 0%, #000 14%);
-  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.7) 20%, #000 42%), linear-gradient(to top, transparent 0%, #000 14%);
-}
-[dir="rtl"] .progress span {
-  background:
-    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22) 0 6px, transparent 6px 12px),
-    linear-gradient(-90deg, var(--accent), var(--accent-light));
-  background-size: 17px 17px, auto;
-  animation-direction: reverse;
-}
-[dir="rtl"] .gears { transform: scaleX(-1); }   /* mirror the gear cluster too */
-/* The code-style font has no Arabic letters, so Arabic labels use the Arabic font */
-html[lang="ar"] { --font-mono: 'IBM Plex Sans Arabic', 'Share Tech Mono', monospace; }
-/* Arabic letters JOIN together. Extra letter-spacing breaks the joins, so turn it off. */
-html[lang="ar"] * { letter-spacing: 0 !important; }
-
-
-/* ===================== 13. SCROLL REVEAL & REDUCED MOTION ===================== */
-/* "js" is added to <html> by a tiny inline script, so if JavaScript is off
-   nothing stays invisible. */
-.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
-.js .reveal.is-visible { opacity: 1; transform: none; }
-
-/* NEW: some people get dizzy from motion and turn it off in their system
-   settings. This media query respects that choice. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
-  .js .reveal { opacity: 1; transform: none; }
-  .card:hover, .card:focus-within, .card.is-tapped, .btn:hover, .gallery button:hover { transform: none; }
-  .sparks { display: none; }
-}
-
-
-/* ===================== 14. SMALLER SCREENS ===================== */
-
-/* Nav collapses earlier than other things, because it has a lot of links */
 @media (max-width: 1199px) {
-  .menu-toggle { display: grid; place-items: center; }
-  .header-inner .theme-toggle { order: 0; margin-inline-start: auto; }   /* phones: switch sits next to the ☰ button */
+  .theme-toggle { margin-inline-start: auto; }
   .nav {
     position: absolute;
     top: 100%;
     inset-inline: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    padding: 14px 20px 22px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    display: none;
-    max-height: calc(100vh - 64px);
+    height: calc(100vh - var(--header));
+    height: calc(100dvh - var(--header));
+    padding: 8px var(--gutter) 28px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
   }
   .nav.open { display: flex; }
-  /* One column of links on phones, two or three side by side on tablets */
-  .nav-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
-  .nav-links a { padding: 12px 10px; font-size: 1rem; }
-  .nav-actions { justify-content: space-between; flex-wrap: wrap; }
-}
-
-/* ---- TABLETS (861–1100px; phones have their own gear size in section 9) ---- */
-@media (min-width: 861px) and (max-width: 1100px) {
-  /* smaller gear cluster, tucked higher, so it stays out of the opening paragraph */
-  .gears { width: 380px; top: -140px; }
-}
-
-/* ---- TABLETS + PHONES (up to 1024px): the hero photo goes BEHIND the text ----
-   Side by side only works on wide screens; on a tablet the text would sit on
-   top of the photo's face. */
-@media (max-width: 1024px) {
-  .hero { align-items: end; }
-  .hero-photo {
-    width: 100%;
-    opacity: 0.45;
-    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
-    mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: clamp(48px, 6.6dvh, 64px);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 5vw, 1.6rem);
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
-  [dir="rtl"] .hero-photo {
-    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
-    mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
+  .nav-links a[aria-current="page"]::after {      /* you are here: a gear at the end of the line */
+    content: '';
+    width: 16px;
+    height: 16px;
+    margin-inline-start: auto;
+    background: var(--accent);
+    -webkit-mask: var(--gear-icon) center / contain no-repeat;
+    mask: var(--gear-icon) center / contain no-repeat;
   }
-  .hero-text { padding-block: 120px 56px; }
-  /* No photo in zynx/ yet? Then don't leave a screen of empty space above the text.
-     NEW: :has() means "a .hero that CONTAINS an .is-empty photo". */
-  .hero:has(.hero-photo.is-empty) { min-height: auto; }
-  .hero:has(.hero-photo.is-empty) .hero-text { padding-block: 96px 64px; }
-  .hero-photo { background-position: center 25%; }   /* phones/tablets: keep the face in view behind the text */
-  /* gears drop below the text and buttons instead of sitting behind them */
-  .hero .gears { width: 340px; bottom: -230px; inset-inline-end: -130px; }
+  .nav-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+}
+@media (max-width: 350px) { .header-inner { gap: 10px; } .brand-main { font-size: 0.9rem; } .brand-sub { font-size: 0.6875rem; } }
+@media (min-width: 700px) and (max-width: 1199px) {
+  .nav { justify-content: flex-start; gap: 40px; }
+  .nav-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+}
+@media (min-width: 1200px) {
+  .site-header { top: calc(-1 * var(--header)); }       /* only the links line stays on screen */
+  .header-inner { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: var(--header) 46px; gap: 0 28px; }
+  .menu-toggle { display: none; }
+  .nav { display: contents; }
+  .nav-actions { grid-area: 1 / 2; display: flex; align-items: center; gap: 24px; }
+  .theme-toggle { grid-area: 1 / 3; }
+  .nav-links { grid-area: 2 / 1 / 3 / -1; align-self: stretch; display: flex; justify-content: space-between; }
+  .nav-links a { position: relative; display: flex; align-items: center; height: 100%; font-size: 0.9375rem; }
+  .nav-links a[aria-current="page"]::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--accent); }
+  .site-header::before { content: ''; position: absolute; inset-inline: 0; top: var(--header); height: 1px; background: var(--line); }
+}
+.btn-hire { min-height: 40px; padding: 8px 18px; font-size: 0.9375rem; background: none; border-color: var(--line); color: var(--text); }
+.btn-hire:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+
+/* ===================== 6. PAGE TOPS & SECTIONS ===================== */
+/* the top of every inner page: a big plain title, with the gear drawing beside it */
+.page-hero { position: relative; isolation: isolate; padding-block: clamp(56px, 8vw, 120px) clamp(48px, 6vw, 88px); }
+.page-hero h1 { max-width: 13ch; margin-block: 20px 28px; }
+main { overflow-x: clip; }
+
+/* The turning gears (site.js → addGears): real meshing gears, as an engineering line drawing */
+.gears { position: absolute; z-index: -1; pointer-events: none; inset-block: 28px; inset-inline-end: var(--gutter); width: 42%; }
+.gears svg { position: absolute; inset-block: 0; inset-inline-end: 0; margin-block: auto; width: 100%; max-width: 560px; height: 100%; overflow: visible; }
+.gear-body { fill: none; stroke: var(--line); stroke-width: 1.4; fill-rule: evenodd; }
+.gear-axle { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.gear-centre { stroke: var(--line); stroke-width: 0.8; stroke-dasharray: 12 3 2 3; }
+.music-line { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.music-fill { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.music-dot { fill: var(--line); }
+.music-gold .music-line, .music-gold .music-fill { stroke: var(--accent); }
+.music-gold .music-dot { fill: var(--accent); }
+@media (max-width: 900px) {
+  .page-hero h1 { max-width: none; }
+  .gears { width: 230px; height: 240px; inset-block: -34px auto; inset-inline-end: -84px; opacity: 0.7; }
+  .gear-axle { stroke: var(--line); }               /* no orange dots behind the text on small screens */
 }
 
-/* ---- PHONES (up to 860px) ---- */
-@media (max-width: 860px) {
-  .split, .contact-grid, .footer-inner { grid-template-columns: 1fr; }
-  .section { padding-block: 64px; }
-}
+.section { padding-block: 0 var(--section); }
+.section-head { margin-bottom: clamp(28px, 3.5vw, 48px); }
+.section-head h2 { margin-top: 10px; max-width: 16ch; }
+.section-head p { margin-top: 14px; }
 
-/* ---- SMALL PHONES (up to 480px) ---- */
-@media (max-width: 480px) {
-  .card { padding: 20px; }
-  .project > summary, .project.featured > summary { padding: 22px; }
-  .project-body { padding: 20px 16px 22px; }
-  .ppr > div { padding: 14px; }          /* less boxed-in padding, so text gets the width */
-  .section-head { margin-bottom: 26px; }
-  .btn { padding: 11px 20px; }
-  .lang-switch button { padding: 5px 7px; }
+/* .rail: the heading stands in its own column on the left, the content on the right */
+@media (min-width: 1000px) {
+  .rail { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap); align-items: start; }
+  .rail > .section-head { margin-bottom: 0; position: sticky; top: 88px; }
 }
 
 
-/* ===================== 15. TOUCH SCREENS =====================
-   "(pointer: coarse)" = the device is used with a finger (phones, tablets). */
-
-/* The "Tap to rotate" label on 3D models. viewer.js adds .is-active after a tap. */
-.viewer-tap {
-  display: none;
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(11, 9, 7, 0.8);
-  border: 1px solid var(--accent);
-  color: var(--accent-light);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  pointer-events: none;            /* the tap goes through to the model */
+/* ===================== 7. ROWS (.card) =====================
+   A thin line on top, no box. Pointing at a row lights it up softly right under
+   the cursor (site.js → setupCardSpotlight keeps --mx / --my up to date). */
+.card { position: relative; isolation: isolate; border-top: 1px solid var(--line); padding-block: clamp(24px, 2.6vw, 36px); transition: border-color 0.3s; }
+.card h3 + *, .card h2 + * { margin-top: 12px; }
+@media (hover: hover) {
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.06) 25%, rgba(var(--accent-rgb), 0.025) 50%, rgba(var(--accent-rgb), 0.007) 75%, rgba(var(--accent-rgb), 0));
+    transition: opacity 0.35s;
+  }
+  .card:hover::before { opacity: 1; }
+  .card:hover { border-top-color: var(--accent); }
 }
+.card.is-tapped { border-top-color: var(--accent); }
+
+.grid { display: grid; gap: clamp(20px, 3vw, 48px) var(--gap); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* a table-like row: short name on one side, the story on the other */
+.rows { border-bottom: 1px solid var(--line); }
+.row { display: grid; gap: 8px var(--gap); align-items: baseline; }
+.row.card > * { margin: 0; }
+.row > .eyebrow { color: var(--text); }
+@media (min-width: 700px) { .row { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); } }
+
+
+/* ===================== 8. TIMELINES & FLOWS ===================== */
+.timeline { border-bottom: 1px solid var(--line); }
+.timeline li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px var(--gap); align-items: baseline; padding-block: 20px; border-top: 1px solid var(--line); }
+.timeline .when { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); color: var(--muted); }
+.timeline .what { font-size: 1.125rem; line-height: 1.45; max-width: 48ch; text-wrap: pretty; }
+.timeline .now { border-top-color: var(--accent); }
+.timeline .now .when { color: var(--accent-light); }
+.timeline .now .what { font-weight: 600; }
+@media (min-width: 700px) { .timeline li { grid-template-columns: 9.5rem minmax(0, 1fr); } }
+
+/* the steps of a job, in order: Concept → Design → Build */
+.flow { display: flex; flex-wrap: wrap; gap: 6px 0; margin-block: 28px; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); line-height: 1.7; }
+.flow li:not(:last-child)::after { content: '→'; content: '→' / ''; margin-inline: 0.8em; color: var(--accent); }
+
+/* Problem / Process / Result */
+.ppr { display: grid; gap: 28px var(--gap); grid-template-columns: minmax(0, 1fr); }
+.ppr h4 { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); color: var(--muted); padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ppr p { color: var(--text); font-size: 1rem; }
+@media (min-width: 820px) { .ppr { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+
+/* ===================== 9. GALLERIES & LIGHTBOX ===================== */
+/* Photos are shown whole, in rows that fill the width exactly (site.js → layoutGallery) */
+.gallery { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin-top: 32px; }
+.gallery[data-limit="1"] { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.gallery button { display: block; width: 100%; border: 0; padding: 0; background: var(--surface); cursor: zoom-in; overflow: hidden; }
+.gallery picture { display: block; width: 100%; height: 100%; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+@media (hover: hover) { .gallery button:hover img { transform: scale(1.025); } }
+.gallery.is-justified { display: flex; flex-direction: column; }
+.gallery .g-row { display: flex; gap: 12px; width: 100%; }
+.gallery .g-row > button { flex: var(--ar) 1 0; width: auto; aspect-ratio: var(--ar); min-width: 0; }
+@media (max-width: 480px) { .gallery.is-justified, .gallery .g-row { gap: 8px; } }
+
+.ph { aspect-ratio: 4 / 3; border: 1px solid var(--line); display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--muted); }
+.ph svg { width: 28px; height: 28px; }
+.ph span { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); }
+
+.lightbox { border: 0; background: transparent; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; color: #ece8df; }
+.lightbox::backdrop { background: rgba(15, 14, 13, 0.96); }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 12px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+.lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; align-self: center; }
+html:has(.lightbox[open]) { overflow: hidden; }
+.lb-bar { direction: ltr; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); }
+.lb-bar button { min-width: 48px; min-height: 48px; padding-inline: 16px; background: none; border: 1px solid #4d4943; color: inherit; cursor: pointer; }
+.lb-bar button:hover { border-color: var(--accent); }
+.lb-count { min-width: 4.5em; text-align: center; }
+
+
+/* ===================== 10. 3D VIEWER (assets/js/viewer.js) ===================== */
+.model-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, var(--surface-2), var(--surface) 75%); cursor: grab; }
+.model-frame:active { cursor: grabbing; }
+.model-frame canvas { width: 100%; height: 100%; }
+.model-frame canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.model-frame:fullscreen { aspect-ratio: auto; }
+.viewer-status { position: absolute; inset: 0; max-width: none; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); pointer-events: none; }
+.model-frame.is-missing .viewer-status { align-items: flex-end; color: var(--accent-light); }
+.viewer-btn { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.viewer-btn svg { display: block; width: 20px; height: 20px; margin: 12px; }
+.viewer-btn:hover { color: var(--text); }
+.viewer-hint { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); margin-top: 12px; }
+.viewer-tap { display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 6px 14px; background: var(--bg); color: var(--text); font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); white-space: nowrap; pointer-events: none; }
 @media (pointer: coarse) {
   .model-frame:not(.is-active) .viewer-tap { display: block; }
-  .model-frame.is-active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35); }
-
-  /* Bigger tap targets for fingers */
-  .lang-switch button { min-height: 36px; padding-inline: 11px; }
-  .chips li { padding-block: 8px; }
+  .model-frame.is-active { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+.model-card { padding-top: 0; border-top: 0; }
+.model-card .model-frame { margin-bottom: 20px; }
+.model-stats { margin-top: 12px; }
+@media (min-width: 700px) {                       /* the first model gets the full width */
+  .models > :first-child { grid-column: 1 / -1; }
+  .models > :first-child .model-frame { aspect-ratio: 21 / 9; }
 }
 
 
-/* ===================== 16. EASTER EGG: THE "LIGHT MODE" SWITCH =====================
+/* ===================== 11. PAGE BLOCKS ===================== */
+
+/* ---- Home: the top ---- */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "photo" "body"; }
+.hero-head { grid-area: head; padding: 28px var(--gutter) 24px; }
+.hero-body { grid-area: body; padding: 28px var(--gutter) 64px; }
+.hero h1 { margin-top: 14px; font-size: clamp(3.1rem, 16vw, 5.6rem); font-stretch: 118%; line-height: 0.98; letter-spacing: -0.045em; }
+.hero h1.glitch { max-width: 6em; }
+.hero .tagline { color: var(--text); font-weight: 550; font-size: 1.125rem; }
+.hero .static-mark { margin-block: 6px 22px; font-family: var(--font-mono); font-size: 0.9375rem; }
+.hero-photo { grid-area: photo; position: relative; overflow: hidden; background: var(--surface); aspect-ratio: 5 / 4; }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
+.sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero .gears { display: none; }
+@media (min-width: 900px) {
+  .hero {
+    container-type: inline-size;
+    --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));      /* where the page's left edge is */
+    --pad: clamp(24px, 5svh, 64px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head photo" "body photo";
+    min-height: min(calc(100svh - var(--header) - 46px), 1000px);
+  }
+  .hero-photo { aspect-ratio: auto; }
+  .hero-photo picture { position: absolute; inset: 0; }
+  .hero-head, .hero-body { padding-inline: var(--edge) var(--gutter); padding-inline: max(var(--gutter), calc((100cqw - var(--max)) / 2 + var(--gutter))) var(--gutter); }
+  .hero-head { padding-block: var(--pad) 24px; }
+  .hero-body { padding-block: 0 var(--pad); align-self: end; }
+  .hero h1 { font-size: clamp(3.4rem, min(8.6vw, 13svh), 9.5rem); }        /* as big as fits, with the buttons still on screen */
+}
+@media (min-width: 900px) and (max-height: 760px) {                         /* low laptop screens: a tighter top */
+  .hero h1 { margin-top: 8px; }
+  .hero-head { padding-bottom: 12px; }
+  .hero .static-mark { margin-block: 2px 14px; }
+  .hero .lead { font-size: 1.125rem; }
+  .hero .btn-row { margin-top: 20px; }
+}
+@media (min-width: 900px) and (max-height: 680px) {
+  .hero { --pad: 18px; }
+  .hero h1 { font-size: clamp(3rem, 12svh, 9.5rem); }
+  .hero .btn { min-height: 46px; padding-block: 8px; }
+}
+@media (orientation: landscape) and (max-height: 560px) { .hero { min-height: 0; } }
+
+/* ---- Home: the manifesto, rolling past. Point at it to stop it. ---- */
+.vibe-band { border-block: 1px solid var(--line); padding-block: 18px; overflow: hidden; margin-bottom: var(--section); }
+.vibe-track { display: flex; width: max-content; animation: vibe-roll 80s linear infinite; }
+.vibe-band:hover .vibe-track { animation-play-state: paused; }
+.vibe-band-flip .vibe-track { animation-direction: reverse; }
+@keyframes vibe-roll { to { transform: translateX(-50%); } }
+[dir="rtl"] .vibe-track { animation-name: vibe-roll-rtl; }
+@keyframes vibe-roll-rtl { to { transform: translateX(50%); } }
+.vibe-list { display: flex; flex-shrink: 0; }
+.vibe-list li { display: flex; align-items: center; white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.1rem, 1.6vw, 1.5rem); line-height: 1.3; letter-spacing: -0.02em; }
+.vibe-list li::after { content: ''; width: 0.6em; height: 0.6em; margin-inline: 1.3em; background: var(--accent); -webkit-mask: var(--gear-icon) center / contain no-repeat; mask: var(--gear-icon) center / contain no-repeat; }
+
+/* the name glitches for a split second every few seconds */
+.glitch { position: relative; }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.glitch::before { color: var(--accent); animation: glitch-a 11s steps(1) infinite; }
+.glitch::after { color: var(--accent-light); animation: glitch-b 11s steps(1) infinite; }
+@keyframes glitch-a {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  91% { opacity: 0.8; transform: translate(-3px, 1px); clip-path: inset(8% 0 58% 0); }
+  93% { opacity: 0.8; transform: translate(3px, -1px); clip-path: inset(62% 0 6% 0); }
+  95% { opacity: 0.8; transform: translate(-2px, 0); clip-path: inset(34% 0 40% 0); }
+  97% { opacity: 0; }
+}
+@keyframes glitch-b {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  92% { opacity: 0.7; transform: translate(3px, -1px); clip-path: inset(48% 0 22% 0); }
+  94% { opacity: 0.7; transform: translate(-3px, 1px); clip-path: inset(14% 0 70% 0); }
+  96% { opacity: 0.7; transform: translate(2px, 1px); clip-path: inset(72% 0 2% 0); }
+  98% { opacity: 0; }
+}
+
+/* ---- Home: the featured build ---- */
+.feature { display: grid; gap: 28px var(--gap); }
+.feature-photo { overflow: hidden; aspect-ratio: 4 / 5; background: var(--surface); }
+.feature-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 88% 50%; transition: transform 1s var(--ease); }
+.feature:hover .feature-photo img { transform: scale(1.02); }
+.feature-text { display: grid; gap: clamp(16px, 2vw, 28px); align-content: end; }
+.feature h2 { font-size: clamp(2.2rem, 5.4vw, 5rem); line-height: 1; letter-spacing: -0.035em; }
+.feature .hang { font-size: var(--t-lead); line-height: 1.5; max-width: 30em; text-wrap: balance; }
+@media (min-width: 800px) { .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* ---- Home: the list of pages ---- */
+.index { border-bottom: 1px solid var(--line); }
+.index .card { display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 4px 20px; align-items: baseline;  padding-block: 20px; }
+.index h3 { font-size: clamp(1.4rem, 2.5vw, 2.1rem); line-height: 1.15; letter-spacing: -0.025em; transition: transform 0.35s var(--ease); }
+.index .card p { margin: 0; grid-row: 2; }
+.card-arrow { color: var(--muted); align-self: center; transition: color 0.2s, transform 0.35s var(--ease); }
+.card-arrow svg { display: block; width: 24px; height: 24px; }
+@media (min-width: 700px) {
+  .index .card { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) 24px; }
+  .index .card p { grid-row: auto; }
+}
+@media (hover: hover) {
+  .index .card:hover h3 { transform: translateX(12px); }
+  [dir="rtl"] .index .card:hover h3 { transform: translateX(-12px); }
+  .index .card:hover .card-arrow { color: var(--accent-light); }
+}
+
+.gear-slot { display: none; }
+@media (min-width: 1000px) { .gear-slot { display: block; height: 400px; margin-top: 44px; } .gear-slot[data-decor] > .gears { width: 100%; inset: 0; } }
+
+/* ---- Home: what I'm on right now ---- */
+.currently { display: grid; gap: 0 var(--gap); margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
+.currently li { padding-block: 16px; border-bottom: 1px solid var(--line); }
+@media (min-width: 700px) { .currently { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: baseline; border-bottom: 1px solid var(--line); } .currently li { border: 0; } }
+
+/* ---- Projects: big panels that open ---- */
+.projects-list { border-bottom: 1px solid var(--line); }
+.project { padding-block: 0; }
+.project > summary { list-style: none; cursor: pointer; grid-template-columns: minmax(0, 1fr); padding-block: clamp(28px, 3.4vw, 52px); display: grid; gap: 14px var(--gap); }
+.project > summary::-webkit-details-marker { display: none; }
+.project-title { display: grid; gap: 10px; justify-items: start; align-content: start; }
+.project-title h3 { font-size: clamp(1.75rem, 3.6vw, 3.25rem); font-stretch: 106%; line-height: 1.04; letter-spacing: -0.03em; }
+.project > summary > p { margin: 0; }
+.project .toggle { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); color: var(--text); }
+.project .toggle::after { content: ' +'; color: var(--accent); }
+.project[open] .toggle::after { content: ' −'; }
+@media (min-width: 900px) {
+  .project > summary { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: baseline; }
+  .project > summary > .project-title { grid-row: 1 / 3; }
+}
+.project-body { padding-bottom: clamp(48px, 6vw, 88px); }
+.project-body > .gallery, .project-body > .model-frame { margin-top: 0; }
+/* room kept for the big photo set until site.js lays it out */
+.gallery[data-size="large"]:empty { aspect-ratio: 350 / 828; }
+@media (min-width: 820px) { .gallery[data-size="large"]:empty { aspect-ratio: 1 / 1; } }
+.project-body > .ppr { margin-top: clamp(32px, 4vw, 56px); }
+.project-body > .ppr:first-child { margin-top: 0; }
+.project-body > .model-frame { aspect-ratio: 16 / 9; }
+.stack-row { margin-top: 28px; }
+
+/* ---- Content: videos ----
+   Only a picture loads at first. The player starts when you press it (site.js → setupVideoPosters). */
+.yt { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; overflow: hidden; background: var(--surface); }
+.yt img, .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.yt-play { position: absolute; inset-inline-start: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: 14px; background: #171614; color: #ece8df; font-size: 0.9375rem; font-weight: 600; transition: background-color 0.2s, color 0.2s; }
+.yt-play::before { content: ''; border-block: 6px solid transparent; border-inline-start: 10px solid currentColor; }
+.yt:hover .yt-play, .yt:focus-visible .yt-play { background: var(--accent); color: #171614; }
+.video-feature { display: grid; gap: 32px var(--gap); }
+.video-feature .yt { max-width: 440px; }
+@media (min-width: 800px) {
+  .video-feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; }
+  .video-feature h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 1; letter-spacing: -0.035em; margin-block: 12px 20px; }
+}
+.reel { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(180px, 21vw, 300px); gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); padding-bottom: 16px; scrollbar-color: var(--line) transparent; }
+.reel > * { scroll-snap-align: center; }
+
+.video-frame { aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.video-frame video { width: 100%; height: 100%; }
+.video-small { max-width: 720px; }
+.video-small .video-frame { aspect-ratio: auto; }
+.video-small video { height: auto; max-height: 78vh; }
+
+/* ---- Industrial: the repair log ---- */
+.repair-card .eyebrow::before { content: '[FIX] '; color: var(--accent-light); }
+.repair-card.is-feature p { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 2.8vw, 2.5rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--text); max-width: 22ch; }
+.case { background: var(--surface); padding: clamp(28px, 5vw, 80px) 0; margin-bottom: var(--section); }
+.case .quote { margin-bottom: 0; }
+.case h2 { margin-block: 10px 20px; }
+
+/* ---- Garage ---- */
+.bike { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px var(--gap); }
+.bike-photo { overflow: hidden; background: var(--surface); }
+.bike-photo img { width: 100%; height: 100%; object-fit: cover; }
+.bike-head { container-type: inline-size; }          /* the name is sized from this column, so it always fits beside the photo */
+.bike-head .nick { font-family: var(--font-display); font-weight: 750; font-stretch: 120%; font-size: clamp(3.5rem, 12.2vw, 12.4rem); font-size: min(23cqi, 12.4rem); line-height: 0.8; letter-spacing: -0.06em; color: var(--text); margin-inline-start: -0.02em; }
+.bike-head h2 { margin-block: 24px 6px; }
+.bike-specs { margin-top: clamp(28px, 4vw, 56px); border-bottom: 1px solid var(--line); }
+.bike-specs .card { padding-block: 22px; display: grid; gap: 12px var(--gap); }
+.bike-specs .card > * { margin: 0; }
+.bike-specs h3 { font-size: 1.125rem; }
+.bike-specs .remark { color: var(--text); }
+@media (min-width: 900px) {
+  .bike { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .bike.is-flipped { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .bike.is-flipped .bike-photo { order: 2; }
+  .bike-photo { position: sticky; top: 70px; max-height: calc(100vh - 94px); aspect-ratio: 13 / 20; width: 100%; }
+}
+@media (min-width: 600px) { .bike-specs .card { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); align-items: baseline; } .bike-specs .card > :first-child { grid-row: 1 / span 3; } .bike-specs .card > :not(:first-child) { grid-column: 2; } }
+
+/* ---- Guitar ---- */
+.hero-music { display: grid; gap: 32px var(--gap); padding-block: clamp(32px, 4vw, 64px) var(--section); }
+.hero-music .hero-photo { grid-area: auto; aspect-ratio: 740 / 1012; }
+.hero-music .hero-photo img { object-position: center; }
+.hero-music h1 { margin-block: 20px 28px; font-size: clamp(2.4rem, 5.2vw, 5rem); font-stretch: 100%; font-weight: 600; line-height: 1.02; max-width: 11ch; }
+@media (min-width: 900px) {
+  .hero-music { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+  .hero-music .hero-photo { order: 2; }
+}
+.song-panel { position: relative; padding-block: clamp(56px, 9vw, 140px); border-block: 1px solid var(--line); }
+.song-title { font-size: clamp(3rem, 12.5vw, 12rem); font-weight: 600; font-stretch: 100%; line-height: 0.9; letter-spacing: -0.055em; margin: 20px 0 32px -0.04em; }
+.song-embed iframe { width: 100%; border: 0; margin-top: 24px; }
+[data-decor] { position: relative; isolation: isolate; }
+[data-decor] > .gears { inset-inline-end: 0; }
+.theme-guitar [data-decor] > .gears { inset-inline-end: var(--gutter); inset-block: 28px calc(var(--section) + 28px); width: min(23%, 300px); }      /* the space the title leaves free */
+@media (max-width: 900px) { [data-decor] > .gears { display: none; } }
+.theme-guitar .timeline .what { font-size: clamp(1.2rem, 1.7vw, 1.5rem); }
+
+/* ---- Versatility: the job I have now ---- */
+.current-role h3 { font-size: var(--t-h2); font-stretch: 106%; line-height: 1.1; letter-spacing: -0.025em; max-width: 20ch; margin-top: 10px; }
+.current-role { border-top-color: var(--accent); margin-bottom: clamp(32px, 4vw, 64px); }
+
+/* ---- Growth log ---- */
+.gap-card { display: grid; gap: 28px var(--gap); }
+.gap-card h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.15; }
+.gap-card dl { display: grid; gap: 18px var(--gap); margin: 0; }
+.gap-card dt, .facts dt { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); color: var(--muted); margin-bottom: 6px; }
+.gap-card dd, .facts dd { font-size: 1rem; max-width: 60ch; }
+@media (min-width: 900px) { .gap-card { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .gap-card dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card h3 + .progress { margin-top: 48px; }
+.progress { position: relative; height: 10px; border: 1px solid var(--line); }
+.progress::before { content: attr(data-value) '%'; position: absolute; bottom: calc(100% + 6px); inset-inline-start: 0; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); line-height: 1.4; }
+.progress span { display: block; height: 100%; width: 100%; clip-path: inset(0 100% 0 0); background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px) 0 0 / 8.485px 8.485px; transition: clip-path 1.2s var(--ease); }
+[dir="rtl"] .progress span { clip-path: inset(0 0 0 100%); }
+.gap-card:hover .progress span { animation: conveyor 0.8s linear infinite; }     /* the belt runs while you point at it */
+@keyframes conveyor { to { background-position: 8.485px 0; } }
+.progress-label { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-mono); margin-top: 10px; }
+.goal h3 { font-size: var(--t-h2); line-height: 1.1; letter-spacing: -0.025em; max-width: 14ch; }
+.goal .badge + h3 { margin-top: 10px; }
+.goal-main { border-top-color: var(--accent); }
+
+/* ---- About ---- */
+.split { display: grid; gap: 32px var(--gap); }
+@media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); justify-content: space-between; align-items: start; } }
+.about-story p { color: var(--text); font-size: 1.125rem; max-width: 60ch; }
+.about-story .lead { font-size: clamp(1.3rem, 1.9vw, 1.65rem); line-height: 1.4; margin-bottom: 1.2em; }
+.goat-block { padding-bottom: var(--section); }
+.goat { max-width: none; font-family: var(--font-display); font-weight: 750; font-stretch: 118%; font-size: clamp(2.6rem, 8.6vw, 8.6rem); line-height: 0.92; letter-spacing: -0.05em; color: var(--text); }
+.goat span { display: block; color: var(--accent-light); }
+.facts { display: grid; gap: 22px; }
+
+
+/* ===================== 12. CONTACT, "HIRE ME" BAND, FOOTER, 404 ===================== */
+.cta-band { border-top: 1px solid var(--line); padding-block: clamp(48px, 7vw, 104px); display: grid; gap: 12px var(--gap); }
+.cta-band h2 { font-size: clamp(2.4rem, 6.2vw, 6rem); font-stretch: 112%; line-height: 0.98; letter-spacing: -0.04em; }
+.cta-band p { font-size: var(--t-lead); line-height: 1.5; }
+@media (min-width: 900px) {
+  .cta-band { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+  .cta-band .eyebrow, .cta-band h2 { grid-column: 1; }
+  .cta-band .cta-side { grid-area: 1 / 2 / 3; }
+}
+
+.contact-grid { display: grid; gap: 40px var(--gap); }
+.contact-links { display: grid; justify-items: start; gap: 14px; align-content: start; }
+.contact-links a { display: flex; align-items: center; gap: 12px; min-height: 44px; overflow-wrap: anywhere; font-weight: 550; }
+.contact-links a:hover { color: var(--accent-light); }
+.contact-links svg { width: 20px; height: 20px; flex-shrink: 0; }
+.form { position: relative; display: grid; gap: 22px; }
+.form label { display: grid; gap: 6px; font-size: 0.9375rem; color: var(--muted); }
+.form label input, .form textarea { width: 100%; background: var(--surface); border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; padding: 14px; color: var(--text); font-size: max(16px, 1rem); }
+.form label input:focus, .form textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.form textarea { min-height: 150px; resize: vertical; }
+.form .btn { justify-self: start; }
+.field-error { display: none; color: var(--accent-light); font-size: 0.9375rem; font-weight: 550; }
+.form [aria-invalid="true"] { border-bottom: 2px solid var(--accent); }
+.form [aria-invalid="true"] + .field-error { display: block; }
+.form-status.is-error { color: var(--accent-light); font-weight: 550; }
+.form-status { min-height: 1.6em; color: var(--text); }
+@media (min-width: 800px) { .contact-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* The footer is a title block, like the corner of an engineering drawing */
+.site-footer { padding-bottom: 28px; }
+.title-block { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); }
+.tb-cell { padding: 16px 18px; border-bottom: 1px solid var(--line); min-width: 0; }
+.tb-cell:last-child { border-bottom: 0; }
+.tb-cell dt { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; color: var(--muted); margin-bottom: 6px; }
+.tb-cell dd { font-size: 1rem; }
+.tb-cell a:not(.brand) { display: inline-flex; align-items: center; min-height: 32px; overflow-wrap: anywhere; }
+.tb-cell a:not(.brand):hover { color: var(--accent-light); }
+.tb-next a { font-weight: 600; }
+.tb-next a::after { content: '→'; content: '→' / ''; font-family: var(--font-mono); margin-inline-start: 0.6em; color: var(--accent); }
+.footer-note { font-size: 0.9375rem; margin-top: 14px; max-width: 44ch; }
+.footer-links { display: grid; justify-items: start; }
+@media (max-width: 599px) {
+  .title-block { grid-template-columns: 2fr 1fr; }
+  .tb-brand, .tb-contact, .tb-next { grid-column: 1 / -1; }
+  .tb-drawn { border-inline-end: 1px solid var(--line); }
+}
+@media (min-width: 600px) {
+  .title-block { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tb-brand, .tb-contact { grid-column: span 3; border-inline-end: 1px solid var(--line); }
+  .tb-contact, .tb-cell:last-child { border-inline-end: 0; }
+  .tb-drawn, .tb-sheet, .tb-next { grid-column: span 2; border-inline-end: 1px solid var(--line); border-bottom: 0; }
+  .tb-next { border-inline-end: 0; }
+}
+@media (min-width: 1200px) {
+  .title-block { grid-template-columns: 5fr 3fr 3fr 1.6fr 3fr; }
+  .title-block .tb-cell { grid-column: auto; border-bottom: 0; border-inline-end: 1px solid var(--line); }
+  .title-block .tb-cell:last-child { border-inline-end: 0; }
+}
+.copyright { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; max-width: none; margin-top: 20px; }
+@media (pointer: coarse) { .tb-cell a { min-height: 44px; } }
+
+.lost { min-height: 72vh; display: grid; align-content: start; padding-block: 64px; }
+.lost .code { max-width: none; font-family: var(--font-display); font-weight: 750; font-stretch: 120%; font-size: clamp(7rem, 30vw, 24rem); line-height: 0.78; letter-spacing: -0.07em; color: var(--text); margin-inline-start: -0.04em; }
+.lost h1 { font-size: var(--t-h2); line-height: 1.1; letter-spacing: -0.025em; margin-block: clamp(28px, 4vw, 56px) 12px; }
+
+
+/* ===================== 13. ARABIC (right to left) =====================
+   Logical properties mirror almost everything. These are the rest. */
+[dir="rtl"] .flow li:not(:last-child)::after, [dir="rtl"] .tb-next a::after { content: '←'; content: '←' / ''; font-family: 'JetBrains Mono', monospace; }
+[dir="rtl"] .card-arrow svg { transform: scaleX(-1); }
+[dir="rtl"] .gears { transform: scaleX(-1); }
+[dir="rtl"] .yt-play::before { border-inline-start: 0; border-left: 10px solid currentColor; }
+html[lang="ar"] * { letter-spacing: 0 !important; }        /* Arabic letters join: extra spacing breaks them */
+html[lang="ar"] :is(h1, h2, h3, .goat, .quote) { line-height: 1.3; }
+/* Japanese: big headlines a little smaller, and no squeezed letters */
+html[lang="ja"] :is(h1, h2, h3, .goat, .quote):not(.glitch, .song-title) { letter-spacing: 0; line-height: 1.3; word-break: auto-phrase; overflow-wrap: anywhere; }
+html[lang="ja"] .page-hero h1 { font-size: clamp(2rem, 4.6vw, 4.4rem); max-width: 16em; }
+
+
+/* ===================== 14. REVEAL, REDUCED MOTION, BIG SCREENS ===================== */
+/* "js" is added to <html> by a tiny inline script, so without JavaScript nothing stays hidden */
+.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), border-color 0.3s; }
+.js .reveal.is-visible { opacity: 1; transform: none; }
+/* If site.js never arrives (bad connection, blocked), everything shows by itself after 4 seconds */
+.js:not(.js-ready) .reveal { animation: reveal-anyway 0.4s 4s forwards; }
+@keyframes reveal-anyway { to { opacity: 1; transform: none; } }
+/* Japanese / Arabic visitors: the words stay hidden for the moment it takes to load them,
+   instead of English flashing up first and the page jumping */
+.lang-wait body { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+  .sparks { display: none; }
+  .vibe-track { width: auto; }
+  .vibe-list { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+  .vibe-list[aria-hidden="true"] { display: none; }
+}
+@media (min-width: 1900px) { html { font-size: 112.5%; } :root { --max: 1640px; } }
+@media (min-width: 2500px) { html { font-size: 137.5%; } :root { --max: 2100px; } }
+@media (min-width: 3400px) { html { font-size: 187.5%; } :root { --max: 2900px; } }
+@media print { .site-header, .vibe-band, .snow, .sparks { display: none; } .js .reveal { opacity: 1; transform: none; } }
+
+/* the colours slide over gently when the theme changes (class added only for that moment) */
+html.theme-switching, html.theme-switching *:not(.tt-knob), html.theme-switching *::before, html.theme-switching *::after { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease, stroke 0.5s ease !important; }
+
+
+/* ===================== 15. EASTER EGG: THE "LIGHT MODE" SWITCH =====================
    It looks like a normal dark/light switch. It refuses to work.
    site.js → setupLightModeEgg() adds .is-trying (1st & 2nd tap) or .is-refusing (3rd+). */
 .theme-toggle {
@@ -1127,7 +924,7 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
   padding: 4px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 /* Tries 1 and 2: slide towards the sun, hesitate, get yanked back */
@@ -1175,7 +972,7 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 .egg-toast {
   position: fixed;
   z-index: 60;
-  top: 78px;
+  top: 118px;
   inset-inline-end: 20px;
   max-width: min(380px, calc(100vw - 40px));
   display: flex;
@@ -1184,8 +981,8 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
   padding: 12px 16px;
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
-  background: var(--rivets), var(--surface);
-  box-shadow: var(--glow);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -1207,7 +1004,7 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 }
 
 
-/* ===================== 17. EASTER EGG: THE CAT BELOW THE FOOTER =====================
+/* ===================== 16. EASTER EGG: THE CAT BELOW THE FOOTER =====================
    Made by setupFooterCat() in site.js, only once someone tries to scroll
    past the footer. It waits just below the bottom edge, then pops up.
    Hover or click it and it claws at your pointer. */
@@ -1334,95 +1131,8 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 }
 
 
-/* ===================== 18. EVERY SCREEN SIZE =====================
-   Extra fixes so the site holds up from a folded phone (280px wide)
-   to a 4K monitor, in portrait and landscape. */
-
-/* The decorative gears spill past the screen edge on purpose. "clip" cuts
-   them off at the edge WITHOUT making a scroll box, so phones (iPhones
-   especially) can't be swiped sideways. Older browsers get "hidden". */
-main { overflow-x: clip; }
-@supports not (overflow: clip) { main { overflow-x: hidden; } }
-
-/* The phone menu: "dvh" = the height you can actually see, with the
-   browser's address bar taken into account */
-@media (max-width: 1199px) {
-  .nav { max-height: calc(100dvh - 64px); }
-}
-.menu-toggle { flex-shrink: 0; }
-
-/* ---- SMALL PHONES (up to 380px: iPhone SE, small Androids) ---- */
-@media (max-width: 380px) {
-  .container { padding-inline: 14px; }
-  .header-inner { gap: 8px; }
-  .brand-main { font-size: 0.9rem; }
-  .brand-sub { font-size: 0.55rem; letter-spacing: 0.22em; }
-  h1 { font-size: 2.2rem; }
-  .page-hero h1 { font-size: 2rem; }
-  .card { padding: 18px; }
-}
-
-/* ---- FOLDED PHONES (up to 300px: Galaxy Z Fold outer screen) ---- */
-/* the hero badge may wrap onto two lines on tiny screens instead of being cut off */
-@media (max-width: 380px) {
-  .hero .badge { white-space: normal; line-height: 1.5; }
-}
-@media (max-width: 300px) {
-  .container { padding-inline: 12px; }
-  .header-inner { gap: 6px; }
-  .brand-main { font-size: 0.8rem; }
-  .brand-sub { display: none; }
-  .menu-toggle { width: 38px; height: 38px; }
-  h1 { font-size: 1.9rem; }
-  .page-hero h1 { font-size: 1.75rem; }
-  .btn { padding: 10px 16px; }
-}
-
-/* ---- PHONES ON THEIR SIDE (landscape: wide but very short) ---- */
-@media (orientation: landscape) and (max-height: 500px) {
-  .hero { min-height: auto; }
-  .hero-text { padding-block: 72px 48px; }
-  .page-hero { padding-block: 56px 28px; }
-  .section { padding-block: 48px; }
-  .egg-toast { top: 70px; }
-  .egg-cat-art { width: 72px; height: 72px; }   /* the footer cat takes less of the short screen */
-}
-
-/* ---- FINGERS: footer links get a proper tap area ---- */
-@media (pointer: coarse) {
-  .footer-links { gap: 0; }
-  .footer-links a { padding-block: 8px; }
-}
-
-/* ---- BIG SCREENS: everything scales up a little so it isn't a thin
-   strip in the middle of a huge monitor. Sizes in "rem" grow with the
-   html font size; the header and page widths grow to match. ---- */
-@media (min-width: 1800px) {
-  html { font-size: 112.5%; }
-  :root { --max: 1360px; }
-  .header-inner { max-width: 1640px; }
-}
-@media (min-width: 2400px) {
-  html { font-size: 131.25%; }
-  :root { --max: 1600px; }
-  .header-inner { max-width: 1960px; }
-  .theme-toggle { transform: scale(1.2); }
-}
-@media (min-width: 3400px) {
-  html { font-size: 175%; }
-  :root { --max: 2100px; }
-  .header-inner { max-width: 2600px; }
-  .theme-toggle { transform: scale(1.6); }
-}
-
-
-/* ===================== 19. EASTER EGG: HOLD THE LOGO (home page) =====================
+/* ===================== 17. EASTER EGG: HOLD THE LOGO (home page) =====================
    site.js -> setupTwinEgg(). Hold the header logo for 5 seconds. */
-.brand {
-  -webkit-touch-callout: none;     /* phones: no "open link / copy" menu on a long press */
-  -webkit-user-select: none;
-  user-select: none;
-}
 /* while held: the gear spins fast and the logo slowly lights up */
 .brand.is-holding .brand-gear { animation-duration: 0.35s; }
 .brand.is-holding .brand-main {
@@ -1448,10 +1158,11 @@ main { overflow-x: clip; }
   padding: 22px 30px;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
-  background: var(--rivets), var(--surface);
-  box-shadow: var(--glow), 0 20px 60px rgba(0, 0, 0, 0.6);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
   font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(1.15rem, 4vw, 1.6rem);
   text-align: center;
   transform: scale(0.6) rotate(-4deg);
@@ -1460,365 +1171,7 @@ main { overflow-x: clip; }
 .egg-twin.show .egg-twin-text { transform: none; }
 
 
-/* ===================== 20. PHONE POLISH =====================
-   Fixes spotted on a real phone. */
-
-/* The menu button: three drawn bars instead of the "☰" character (phones draw
-   that character in all sorts of sizes). They fold into an X when the menu is open. */
-.menu-bars { display: grid; gap: 5px; width: 20px; }
-.menu-bars i {
-  display: block;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.25s var(--ease), opacity 0.2s;
-}
-.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(2) { opacity: 0; }
-.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-/* EN / 日本語 / عربي: three equal pills, each label centred the same way,
-   whatever font the phone uses for Japanese and Arabic letters */
-.lang-switch { align-items: center; gap: 2px; }
-.lang-switch button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  height: 30px;
-  padding: 0 10px;
-  line-height: 1;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-}
-.lang-switch button[lang="ja"] { font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif; font-size: 0.78rem; }
-.lang-switch button[lang="ar"] { font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; font-size: 0.86rem; padding-bottom: 2px; }
-@media (pointer: coarse) {
-  .lang-switch button { height: 36px; min-height: 0; min-width: 52px; padding-inline: 12px; }
-}
-
-/* "Currently": on phones, the label sits on its own line and each item gets its own row */
-@media (max-width: 600px) {
-  .currently { flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 20px; }
-  .currently .eyebrow { margin-bottom: 2px; }
-}
-
-/* A small, lower-resolution video (the robotic arm clip is 720p): keep it at a
-   size where it still looks sharp, and let it keep its own shape (portrait or landscape) */
-.video-small { max-width: 720px; }
-.video-small .video-frame { aspect-ratio: auto; }
-.video-small video { width: 100%; height: auto; max-height: 75vh; display: block; margin-inline: auto; }
-
-
-/* ===================== 21. NO DEAD SPACE =====================
-   Layouts that fill every row, whatever the screen size. */
-
-/* ---- Photo galleries: justified rows (site.js -> layoutGallery) ----
-   Each row is a flex line; each photo grows in proportion to its shape
-   (--ar = width / height), so the row is exactly full and nothing is cropped. */
-.gallery.is-justified { display: flex; flex-direction: column; gap: 14px; }
-.gallery .g-row { display: flex; gap: 14px; width: 100%; margin-inline: auto; }
-.gallery .g-row > button { flex: var(--ar) 1 0; aspect-ratio: var(--ar); min-width: 0; }
-@media (max-width: 480px) {
-  .gallery.is-justified, .gallery .g-row { gap: 8px; }
-}
-
-/* ---- Card grids: the last row is always full ----
-   Laptops: 3 across. If the last row would have 2 cards, they share it half
-   and half; if it would have 1, the last 4 cards become two rows of 2.
-   (A 6-column grid makes those halves and thirds possible.) */
-@media (min-width: 1024px) {
-  .grid:not(.grid-2) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .grid:not(.grid-2) > * { grid-column: span 2; }
-  .grid:not(.grid-2):has(> :last-child:nth-child(3n+2)) > :nth-last-child(-n+2) { grid-column: span 3; }
-  .grid:not(.grid-2):has(> :last-child:nth-child(3n+1)) > :nth-last-child(-n+4) { grid-column: span 3; }
-  .grid:not(.grid-2) > :only-child { grid-column: 1 / -1; }
-  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-2 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-/* Tablets: 2 across; an odd one out at the end takes the full row */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .grid, .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-/* Phones: one column */
-@media (max-width: 639px) {
-  .grid, .grid-2 { grid-template-columns: minmax(0, 1fr); }
-}
-/* A 3D model card that ends up wider than usual shouldn't get a giant, tall viewer */
-.model-card .model-frame { max-height: 380px; }
-
-/* ---- Projects: one full-width column, so opening a panel never leaves an
-   empty box beside it ---- */
-.projects-list { display: flex; flex-direction: column; gap: 20px; }
-
-/* ---- Problem / Process / Result: all three side by side, or all three
-   stacked, never two-and-one-left-over ---- */
-.ppr { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 820px) {
-  .ppr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* ===================== 22. GARAGE: BIG BIKE SHOWCASES =====================
-   Like the home page hero: each bike's photo melts into the black page on one
-   side while its name and specs sit on the other. Ava = photo right, Toraa
-   (.is-flipped) = photo left. Arabic mirrors both automatically. */
-.bike-show { position: relative; isolation: isolate; padding-block: 72px; overflow-x: clip; }
-.bike-show + .bike-show { margin-top: 24px; }
-
-.bike-photo {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 60%;
-  background-size: cover;
-  background-position: var(--focus, center);
-  /* fade in from the text side, and soften the top and bottom edges */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-                      linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-              linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-  mask-composite: intersect;
-}
-/* photo on the other side: the fade runs the other way */
-.bike-show.is-flipped .bike-photo,
-[dir="rtl"] .bike-show:not(.is-flipped) .bike-photo {
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-                      linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-              linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-}
-[dir="rtl"] .bike-show.is-flipped .bike-photo {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-                      linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 22%, #000 45%),
-              linear-gradient(to bottom, transparent 0%, #000 12%, #000 86%, transparent 100%);
-}
-.bike-show.is-flipped .bike-photo { inset-inline-end: auto; inset-inline-start: 0; }
-
-/* the text column sits on the side away from the photo */
-.bike-text { width: min(100%, 580px, 48vw); display: grid; gap: 16px; }
-.bike-show.is-flipped .bike-text { margin-inline-start: auto; }
-.bike-text .bike-head { margin-bottom: 4px; }
-.bike-text .bike-head .nick { font-size: clamp(3rem, 8vw, 5.5rem); letter-spacing: 0.02em; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); }
-.bike-text .gallery { margin-top: 0; }
-
-/* spec cards two across; an odd last card takes the full width */
-.bike-specs { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.bike-specs > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-/* ---- Tablets & phones: the photo goes on top, big, fading down into the
-   page, and the bike's name sits on its lower edge ---- */
-@media (max-width: 1024px) {
-  .bike-show { padding-block: 0 48px; }
-  .bike-photo,
-  .bike-show.is-flipped .bike-photo,
-  [dir="rtl"] .bike-show .bike-photo {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: min(82svh, 760px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  }
-  .bike-text,
-  .bike-show.is-flipped .bike-text { width: 100%; margin-inline-start: 0; margin-top: -150px; position: relative; }
-}
-@media (max-width: 600px) {
-  .bike-photo, .bike-show.is-flipped .bike-photo, [dir="rtl"] .bike-show .bike-photo { height: min(72svh, 560px); }
-  .bike-text, .bike-show.is-flipped .bike-text { margin-top: -120px; }
-  .bike-specs { grid-template-columns: minmax(0, 1fr); }
-}
-
-
-/* ===================== 23. GUITAR PAGE: THE MUSIC PHOTO IS THE STAR =====================
-   Reuses the home page hero (photo melting into the page, text beside it).
-   The black & white photo gets a slight warm tint so it sits in the orange theme. */
-.hero-music .hero-photo {
-  background-position: 58% 32%;           /* keeps the face and the guitar in view */
-  filter: sepia(0.28) saturate(1.35) contrast(1.06);
-}
-.hero-music h1 { font-size: clamp(2.4rem, 5.2vw, 4.2rem); margin-top: 14px; }
-.hero-music .hero-text .lead { margin-top: 18px; }
-
-/* Tablets & phones: the photo at full strength on top (not dimmed behind the
-   text like the home page), fading down into the title */
-@media (max-width: 1024px) {
-  .hero-music { display: block; min-height: 0; }
-  .hero-music .hero-photo,
-  [dir="rtl"] .hero-music .hero-photo {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: min(86svh, 860px);
-    opacity: 1;
-    background-position: 55% 28%;
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  }
-  .hero-music .hero-text { padding-block: 0 48px; margin-top: -170px; position: relative; }
-}
-@media (max-width: 600px) {
-  .hero-music .hero-photo, [dir="rtl"] .hero-music .hero-photo { height: min(76svh, 620px); }
-  .hero-music .hero-text { margin-top: -130px; }
-}
-/* laptops: keep the text on the dark side and let the photo fade in more gently,
-   so the intro never sits on the bright sky */
-@media (min-width: 1025px) {
-  .hero-music .hero-text { max-width: 34rem; }
-  .hero-music .hero-photo {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 26%, #000 55%), linear-gradient(to top, transparent 0%, #000 14%);
-    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 26%, #000 55%), linear-gradient(to top, transparent 0%, #000 14%);
-  }
-  [dir="rtl"] .hero-music .hero-photo {
-    -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 26%, #000 55%), linear-gradient(to top, transparent 0%, #000 14%);
-    mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 26%, #000 55%), linear-gradient(to top, transparent 0%, #000 14%);
-  }
-}
-.hero-music .hero-text > * { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75); }
-
-
-/* ===================== 24. GUITAR PAGE: BLACK & PURPLE =====================
-   Only the guitar page (<body class="theme-guitar">). Every colour on the
-   site comes from these variables, so changing them here repaints the whole
-   page: header, buttons, cards, glows, even the footer cat. */
-.theme-guitar {
-  --bg: #0a0710;
-  --surface: #140e1c;
-  --surface-2: #1c1427;
-  --line: #3d2a5c;
-  --accent: #a855f7;
-  --accent-light: #c98bff;
-  --text: #f2ecfa;
-  --muted: #a597bd;
-  --accent-rgb: 168, 85, 247;
-  --accent-light-rgb: 201, 139, 255;
-  --line-rgb: 61, 42, 92;
-  --rivet-hi: #6a4a98;
-  --rivet-lo: #2c1f44;
-  /* these are built from the colours above, so they're rebuilt here too */
-  --glow: 0 18px 48px -18px rgba(168, 85, 247, 0.5);
-  --rivet: radial-gradient(circle, var(--rivet-hi) 0 1.2px, var(--rivet-lo) 1.6px 3px, transparent 3.4px);
-  --rivets:
-    var(--rivet) 6px 6px / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) 6px / 12px 12px no-repeat,
-    var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
-  /* the little gear markers (bullets, labels, timeline dots) become music notes */
-  --gear-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 1.5v11.2a3.8 3.8 0 1 0 2.2 3.4V6.2c2.3.3 4.3 1.6 5.4 3.6.6-3.9-1.7-7.2-5.4-8.3z'/%3E%3C/svg%3E");
-  background: radial-gradient(ellipse at 50% -10%, #1f0f33 0%, var(--bg) 55%) fixed, var(--bg);
-}
-.theme-guitar .site-header { background: rgba(10, 7, 16, 0.86); }
-
-/* the hero photo: black & white with a purple wash instead of the warm tint */
-.theme-guitar .hero-music .hero-photo { filter: none; }   /* already black & white; a filter here would also grey out the purple wash */
-.theme-guitar .hero-music .hero-photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #8b3dff;
-  mix-blend-mode: color;              /* colours the photo purple but keeps its light and shade */
-  opacity: 0.5;
-}
-
-/* The footer cat follows the page colour (orange everywhere else, purple here) */
-.egg-cat .px-o, .egg-cat .px-n { fill: var(--accent); }
-.egg-cat .px-e { fill: var(--accent-light); }
-
-/* ---- Floating instruments instead of gears (site.js -> addGears) ---- */
-.music-line { fill: none; stroke: rgba(var(--accent-rgb), 0.45); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.music-fill { fill: rgba(var(--accent-rgb), 0.07); stroke: rgba(var(--accent-rgb), 0.45); stroke-width: 1.4; stroke-linejoin: round; }
-.music-dot { fill: rgba(var(--accent-rgb), 0.5); }
-.gears .music-line, .gears .music-fill { vector-effect: non-scaling-stroke; }   /* same line weight at any size */
-/* the instruments: a bit stronger than the gears, and extra clusters beside the song and the journey */
-.theme-guitar .gears { opacity: 0.85; }
-.theme-guitar .music-line, .theme-guitar .music-fill { stroke: rgba(var(--accent-rgb), 0.6); }
-[data-decor] { position: relative; isolation: isolate; }
-[data-decor] > .gears { top: -60px; width: min(420px, 60vw); opacity: 0.55; }
-#song > .gears { inset-inline-end: auto; inset-inline-start: min(-60px, calc((100% - 100vw) / 2 - 40px)); }
-@media (max-width: 860px) { [data-decor] > .gears { opacity: 0.3; width: 280px; } }
-/* the journey's cluster stays out at the screen edge, clear of the timeline text */
-#song ~ [data-decor] > .gears { width: min(300px, 40vw); top: -20px; opacity: 0.4; }
-
-
-/* ===================== 25. CARD SPOTLIGHT =====================
-   On a computer, a card glows most RIGHT WHERE THE MOUSE IS and fades out
-   from there, and its border lights up near the cursor. site.js
-   (setupCardSpotlight) keeps --mx / --my = the mouse position inside the card.
-   ::before = the soft glow inside the card, ::after = the lit-up border. */
-.card { isolation: isolate; }       /* keeps the glow layer between the card's background and its text */
-
-@media (hover: hover) {
-  .card::before,
-  .card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;            /* the glow never gets in the way of clicks */
-    opacity: 0;
-    transition: opacity 0.35s;
-  }
-  .card::before {
-    z-index: -1;                     /* behind the card's text, in front of its background */
-    background:
-      radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--spot-core-rgb), 0.13), transparent 70%),
-      radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 0.14), transparent 62%);
-  }
-  .card::after {
-    z-index: 1;
-    inset: -1px;                     /* sits exactly on the 1px border */
-    padding: 1px;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(var(--spot-core-rgb), 0.95), rgba(var(--accent-rgb), 0.55) 32%, transparent 70%);
-    /* keep only the 1px ring: the full box minus the inside */
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-  .project.card::after { inset: 0; }   /* project panels clip their edges */
-  .card:hover::before, .card:hover::after,
-  .card:focus-within::before, .card:focus-within::after { opacity: 1; }
-
-  /* the overall glow is now quieter, so the spot under the cursor stands out */
-  .card:hover,
-  .card:focus-within {
-    border-color: rgba(var(--accent-rgb), 0.28);
-    box-shadow: 0 18px 50px -26px rgba(var(--accent-rgb), 0.45);
-  }
-}
-
-
-/* ===================== 26. GUITAR PAGE: A SPRINKLE OF GOLD =====================
-   Purple stays the main colour; gold shows up in small touches only. */
-.theme-guitar {
-  --gold: #e3bd62;
-  --gold-rgb: 227, 189, 98;
-  --spot-core-rgb: 227, 189, 98;    /* card spotlights have a gold centre here */
-  --rivet-hi: #d8b056;              /* gold rivets on the cards */
-  --rivet-lo: #4a3818;
-}
-.theme-guitar .eyebrow { color: var(--gold); }
-.theme-guitar .song-title {
-  background: linear-gradient(100deg, var(--gold) 0%, #f3dc9a 35%, var(--accent-light) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.theme-guitar .song-panel .badge-solid { background: var(--gold); color: #1a1205; }
-.theme-guitar .timeline li.now .when { color: var(--gold); }
-.theme-guitar .timeline li.now::before { background: var(--gold); }
-/* two of the floating instruments are gold */
-.theme-guitar .music-gold .music-line, .theme-guitar .music-gold .music-fill { stroke: rgba(var(--gold-rgb), 0.75); }
-.theme-guitar .music-gold .music-fill { fill: rgba(var(--gold-rgb), 0.08); }
-.theme-guitar .music-gold .music-dot { fill: rgba(var(--gold-rgb), 0.75); }
-
-
-/* ===================== 27. HOLIDAY SEASON (20 Nov – 5 Jan) =====================
+/* ===================== 18. HOLIDAY SEASON (20 Nov – 5 Jan) =====================
    site.js -> setupSeason() adds "season-xmas" to <html> only during the
    holidays. Outside those dates none of this shows. */
 
@@ -1826,7 +1179,6 @@ main { overflow-x: clip; }
 .snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 45; pointer-events: none; }
 
 /* A little Santa hat perched on the logo's gear */
-.season-xmas .brand-main { position: relative; }
 .season-xmas .brand-main::before {
   content: '';
   position: absolute;
@@ -1838,7 +1190,7 @@ main { overflow-x: clip; }
   transform: rotate(-16deg);
   pointer-events: none;
 }
-[dir="rtl"] .season-xmas .brand-main::before { transform: scaleX(-1) rotate(-16deg); }
+.season-xmas[dir="rtl"] .brand-main::before { transform: scaleX(-1) rotate(-16deg); }
 
 /* Fairy lights hanging along the bottom of the header: red, green, gold, white */
 .season-xmas .site-header::after {
@@ -1854,7 +1206,7 @@ main { overflow-x: clip; }
     radial-gradient(circle, #3ddc84 0 2.6px, rgba(61, 220, 132, 0.35) 3.2px, transparent 5px) 14px 0 / 56px 12px repeat-x,
     radial-gradient(circle, #ffd166 0 2.6px, rgba(255, 209, 102, 0.35) 3.2px, transparent 5px) 28px 0 / 56px 12px repeat-x,
     radial-gradient(circle, #ffffff 0 2.6px, rgba(255, 255, 255, 0.3) 3.2px, transparent 5px) 42px 0 / 56px 12px repeat-x,
-    linear-gradient(rgba(0, 0, 0, 0) 5px, rgba(60, 60, 60, 0.7) 5px 6px, transparent 6px);   /* the wire */
+    linear-gradient(rgba(0, 0, 0, 0) 5px, rgba(98, 94, 86, 0.7) 5px 6px, transparent 6px);   /* the wire */
   animation: fairy-twinkle 1.6s ease-in-out infinite alternate;
 }
 @keyframes fairy-twinkle { from { opacity: 0.55; filter: brightness(0.85); } to { opacity: 1; filter: brightness(1.25); } }
@@ -1862,13 +1214,12 @@ main { overflow-x: clip; }
 /* The footer greeting */
 .season-greeting {
   margin-top: 26px;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: var(--accent-light);
+  color: var(--text);
 }
 .season-greeting + .copyright { margin-top: 8px; }
 
-/* ===================== 28. FEATURED BADGE EASTER EGG (projects page) ===================== */
+
+/* ===================== 19. FEATURED BADGE EASTER EGG (projects page) ===================== */
 .egg-badge { cursor: pointer; user-select: none; transition: transform .15s ease; }
 .egg-badge:hover { transform: translateY(-1px) scale(1.04); }
 .egg-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -1880,114 +1231,8 @@ main { overflow-x: clip; }
 @keyframes egg-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .egg-badge, .egg-badge[data-egg] , .egg-badge.egg-pop { animation: none; } }
 
-/* ===================== 29. FUTURISTIC NEO TYPE =====================
-   Orbitron  = big headlines, logo, bike names, song title (--font-hero)
-   Oxanium   = other headings, buttons, quotes (--font-display)
-   Exo 2     = body text (--font-body)
-   Share Tech Mono = small labels (--font-mono)
-   Orbitron is a wide font, so the big headlines are a touch smaller than before. */
-h1, .brand-main, .bike-head .nick, .song-title, .lost .code {
-  font-family: var(--font-hero);
-  font-weight: 800;
-}
-h1 { font-size: clamp(1.9rem, 5.6vw, 4rem); letter-spacing: 0.03em; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
-h2 { letter-spacing: 0.01em; }
-.brand-main { letter-spacing: 0.06em; }
-.bike-head .nick { letter-spacing: 0.08em; }
-.eyebrow, .badge { letter-spacing: 0.16em; }
-body { letter-spacing: 0.005em; }
-@media (max-width: 380px) { h1 { font-size: 1.7rem; letter-spacing: 0.01em; } }
-.page-hero h1 { font-size: clamp(1.75rem, 5vw, 3.3rem); }
-.hero-music h1 { font-size: clamp(1.9rem, 4.6vw, 3.6rem); }
-@media (max-width: 380px) { .page-hero h1 { font-size: 1.55rem; } }
-/* SD Dystopian has a single weight: don't let the browser fake-bold it */
-h1, .brand-main, .bike-head .nick, .song-title, .lost .code { font-synthesis: none; }
-/* SD Dystopian is narrower than Orbitron, so the big headlines can be bigger again */
-h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: 0.04em; }
-.page-hero h1 { font-size: clamp(2.1rem, 6vw, 4rem); }
-.hero-music h1 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); }
-.bike-head .nick { font-size: clamp(2.6rem, 6.5vw, 4rem); }
-.song-title { font-size: clamp(2.6rem, 8vw, 4.8rem); }
-@media (max-width: 380px) { h1 { font-size: 2rem; } .page-hero h1 { font-size: 1.8rem; } }
 
-/* ===================== 30. LIGHT MODE: SKY BLUE & SOFT GREY-WHITE =====================
-   Only when light mode is on (<html data-theme="light">). You unlock it with the
-   switch in the header after the "light mode" Easter egg has finished
-   refusing (see site.js → setupLightModeEgg). It carries over between pages during a visit; every new visit starts dark.
-   The guitar page keeps its own black, purple & gold either way.
-   All the colours above are variables, so most of the work is new values here. */
-html[data-theme="light"] {
-  --bg: #e9edf1;               /* soft grey-white with a hint of blue */
-  --surface: #f6f8fa;          /* cards: a touch lighter than the page */
-  --surface-2: #e0e8ef;        /* raised bits inside cards */
-  --line: #bcd6ea;             /* pale sky hairlines */
-  --accent: #1497e0;           /* sky blue */
-  --accent-light: #0a7cc0;     /* hover / highlights: a deeper blue so it reads on light grey */
-  --text: #0c2238;             /* deep navy */
-  --muted: #4b6378;            /* blue-grey secondary text */
-  --accent-rgb: 20, 151, 224;
-  --accent-light-rgb: 86, 190, 245;
-  --line-rgb: 188, 214, 234;
-  --rivet-hi: #d3e3ef;
-  --rivet-lo: #9cc4e0;
-  --spot-core-rgb: 186, 230, 255;
-  --glow: 0 18px 48px -20px rgba(var(--accent-rgb), 0.45);
-  --rivet: radial-gradient(circle, var(--rivet-hi) 0 1.2px, var(--rivet-lo) 1.6px 3px, transparent 3.4px);
-  --rivets:
-    var(--rivet) 6px 6px / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) 6px / 12px 12px no-repeat,
-    var(--rivet) 6px calc(100% - 6px) / 12px 12px no-repeat,
-    var(--rivet) calc(100% - 6px) calc(100% - 6px) / 12px 12px no-repeat;
-  /* canvas colours (read by site.js): grinder sparks and Christmas snow */
-  --spark-rgb: 56, 168, 235;
-  --spark-glow-rgb: 20, 151, 224;
-  --snow-rgb: 120, 175, 215;
-  color-scheme: light;
-}
-html[data-theme="light"] .theme-guitar { --spark-rgb: 201, 139, 255; --spark-glow-rgb: 139, 61, 255; --snow-rgb: 255, 255, 255; color-scheme: dark; }
-html[data-theme="light"] body:not(.theme-guitar) {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, #d3e6f5 0%, transparent 60%),
-    var(--bg);
-}
-/* white text on blue buttons/badges (they used the page colour before) */
-html[data-theme="light"] body:not(.theme-guitar) :is(.btn-primary, .btn-ghost:hover, .badge-solid, .lang-switch button[aria-pressed="true"]) { color: #fff; }
-html[data-theme="light"] body:not(.theme-guitar) ::selection { color: #fff; }
-html[data-theme="light"] body:not(.theme-guitar) .site-header { background: rgba(240, 243, 246, 0.88); box-shadow: 0 1px 0 var(--line), 0 8px 24px -18px rgba(12, 34, 56, 0.35); }
-html[data-theme="light"] body:not(.theme-guitar) .card { box-shadow: 0 10px 30px -22px rgba(12, 34, 56, 0.35); }
-html[data-theme="light"] body:not(.theme-guitar) .card:hover { box-shadow: var(--glow), 0 14px 34px -22px rgba(12, 34, 56, 0.4); }
-html[data-theme="light"] .theme-industrial { --surface: #f6f8fa; background-image: none; }
-html[data-theme="light"] .theme-industrial .page-hero::before { background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16), transparent 65%); }
-html[data-theme="light"] .lightbox::backdrop { background: rgba(8, 24, 40, 0.92); }
-/* big text sitting on photos keeps a light glow instead of a dark shadow */
-html[data-theme="light"] body:not(.theme-guitar) .bike-text .bike-head .nick { text-shadow: 0 2px 24px rgba(240, 243, 246, 0.8); }
-/* 3D viewers stay a dark navy "screen" so the silver and orange models pop */
-html[data-theme="light"] .model-frame { background: radial-gradient(circle at 50% 35%, #244a70, #0c2238 75%); border-color: #9cc4e0; }
-html[data-theme="light"] .model-frame :is(.viewer-status, .viewer-tap) { color: #cfe8fa; }
-/* Tablets & phones (home page): on a light page, a dimmed photo behind the text looks
-   muddy, so the photo sits at full strength on top and fades into the page above the text. */
-@media (max-width: 1024px) {
-  html[data-theme="light"] body:not(.theme-guitar) .hero:not(.hero-music):not(:has(.hero-photo.is-empty)) .hero-photo {
-    opacity: 1;
-    inset-block-end: auto;
-    height: min(64svh, 620px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  }
-  html[data-theme="light"] body:not(.theme-guitar) .hero:not(.hero-music):not(:has(.hero-photo.is-empty)) .hero-text {
-    padding-top: calc(min(64svh, 620px) - 40px);
-  }
-}
-
-/* The switch itself once light mode is on: knob over on the sun side */
-html[data-theme="light"] .tt-knob { transform: translateX(26px); background: #ffc94d; color: #3a2a00; }
-html[data-theme="light"][dir="rtl"] .tt-knob { transform: translateX(-26px); }
-html[data-theme="light"] .tt-sun { opacity: 0; }
-.tt-knob { transition: transform 0.35s var(--ease), background-color 0.35s; }
-/* the colours slide over gently when you flip it (class added only for that moment) */
-html.theme-switching, html.theme-switching *:not(.tt-knob) { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease !important; }
-
-/* ===================== 31. LIGHT MODE CAT (turns to dust) =====================
+/* ===================== 20. LIGHT MODE CAT (turns to dust) =====================
    When light mode switches on, a pixel cat in the middle of the screen says
    "you chose to blind yourself", then crumbles away like dust. It's drawn
    on a <canvas> by site.js → blindCat(), which also does the dust. */
@@ -2000,156 +1245,8 @@ html.theme-switching, html.theme-switching *:not(.tt-knob) { transition: backgro
   pointer-events: none;
 }
 
-/* ===================== 32. THE VIBE: MANIFESTO BAND, GLITCH, SIGN-OFF =====================
-   The attitude from the About text, turned into design:
-   - .vibe-band: a tilted, hazard-tape strip of lines in my own words that keeps
-     rolling past (home + about). Hover to pause it.
-   - .glitch: the name on the home page glitches for a split second every few seconds.
-   - .goat: the big "Greatest of all time. And I know it." sign-off on the About page.
-   - .about-story strong: key phrases get a highlighter stroke. */
-.vibe-band {
-  position: relative;
-  margin: clamp(28px, 6vw, 64px) -40px;   /* wider than the page so the tilted ends never show */
-  padding-block: 9px;
-  background: var(--accent);
-  color: var(--bg);
-  transform: rotate(-1deg);
-  overflow: hidden;
-  opacity: 0.92;
-}
-/* thin hazard stripes along both edges */
-.vibe-band::before, .vibe-band::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 4px;
-  background: repeating-linear-gradient(-45deg, var(--bg) 0 8px, transparent 8px 16px);
-  opacity: 0.55;
-}
-.vibe-band::before { top: 0; }
-.vibe-band::after { bottom: 0; }
-.vibe-band-flip { transform: rotate(0.8deg); }
 
-.vibe-track { display: flex; width: max-content; animation: vibe-roll 60s linear infinite; }
-.vibe-band:hover .vibe-track { animation-play-state: paused; }
-.vibe-band-flip .vibe-track { animation-direction: reverse; }
-@keyframes vibe-roll { to { transform: translateX(-50%); } }
-[dir="rtl"] .vibe-track { animation-name: vibe-roll-rtl; }
-@keyframes vibe-roll-rtl { to { transform: translateX(50%); } }
-
-.vibe-list { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
-.vibe-list li {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  font-family: var(--font-hero);
-  font-weight: 800;
-  font-size: clamp(0.95rem, 2vw, 1.45rem);
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-synthesis: none;
-}
-.vibe-list li::after {                     /* a little gear between the lines */
-  content: '';
-  width: 0.55em;
-  height: 0.55em;
-  margin-inline: 0.9em;
-  background: currentColor;
-  -webkit-mask: var(--gear-icon) center / contain no-repeat;
-  mask: var(--gear-icon) center / contain no-repeat;
-}
-.vibe-list li:nth-child(even) {            /* every other line is just an outline */
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--bg);
-}
-.vibe-list li:nth-child(even)::after { background: var(--bg); }
-html[data-theme="light"] .vibe-band { color: #fff; }
-html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even) { -webkit-text-stroke-color: #fff; }
-html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { background: #fff; }
-
-/* The glitching name */
-.glitch { position: relative; }
-.glitch::before, .glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-.glitch::before { color: var(--accent); animation: glitch-a 11s steps(1) infinite; }
-.glitch::after  { color: var(--accent-light); animation: glitch-b 11s steps(1) infinite; }
-@keyframes glitch-a {
-  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
-  91% { opacity: 0.55; transform: translate(-2px, 1px); clip-path: inset(8% 0 58% 0); }
-  93% { opacity: 0.55; transform: translate(2px, -1px); clip-path: inset(62% 0 6% 0); }
-  95% { opacity: 0.55; transform: translate(-1px, 0); clip-path: inset(34% 0 40% 0); }
-  97% { opacity: 0; }
-}
-@keyframes glitch-b {
-  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
-  92% { opacity: 0.5; transform: translate(2px, -1px); clip-path: inset(48% 0 22% 0); }
-  94% { opacity: 0.5; transform: translate(-2px, 1px); clip-path: inset(14% 0 70% 0); }
-  96% { opacity: 0.5; transform: translate(1px, 1px); clip-path: inset(72% 0 2% 0); }
-  98% { opacity: 0; }
-}
-
-/* The sign-off on the About page */
-.goat-block { padding-block: clamp(36px, 7vw, 84px) clamp(4px, 2vw, 16px); text-align: center; }
-.goat {
-  font-family: var(--font-hero);
-  font-weight: 800;
-  font-synthesis: none;
-  font-size: clamp(1.6rem, 4.6vw, 3.4rem);
-  line-height: 1.08;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.goat span { display: block; margin-top: 0.12em; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
-
-/* Highlighter strokes on the key phrases of my story */
-.about-story strong, .hero-text .lead strong {
-  color: var(--text);
-  font-weight: 600;
-  background: linear-gradient(transparent 60%, rgba(var(--accent-rgb), 0.28) 60%);
-  padding-inline: 2px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vibe-track { animation: none; width: auto; }
-  .vibe-list { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
-  .vibe-list[aria-hidden="true"] { display: none; }
-  .glitch::before, .glitch::after { animation: none; }
-}
-
-/* ===================== 33. HEADER: FULL MENU ON DESKTOP, EQUAL SPACING =====================
-   Laptops and desktops (1200px and wider) always show every menu item in the
-   header; phones and tablets get the ☰ menu (section 14). The links spread out
-   evenly between the logo and the buttons, and everything else (logo, language
-   switch, Hire me, light-mode switch) is separated by the same gap, --hgap.
-   On smaller laptops (1200–1500px) everything shrinks a touch so it all fits. */
-@media (min-width: 1200px) {
-  .header-inner { --hgap: clamp(8px, 1.1vw, 28px); gap: var(--hgap); }
-  .nav { flex: 1; min-width: 0; gap: var(--hgap); margin-inline-start: 0; }
-  .nav-links { flex: 1; justify-content: space-evenly; gap: 0; }
-  .nav-actions { gap: var(--hgap); }
-}
-@media (min-width: 1200px) and (max-width: 1799px) {
-  .header-inner { max-width: calc(100% - 32px); }
-}
-@media (min-width: 1200px) and (max-width: 1500px) {
-  .nav-links a { font-size: clamp(0.72rem, 0.96vw, 0.9rem); padding-inline: 3px; }
-  .brand-main { font-size: clamp(0.86rem, 0.4rem + 0.6vw, 1.02rem); }
-  .lang-switch button { min-width: 34px; height: 28px; padding: 0 6px; font-size: 0.74rem; }
-  .lang-switch button[lang="ja"] { font-size: 0.72rem; }
-  .lang-switch button[lang="ar"] { font-size: 0.8rem; }
-  .btn-hire { padding: 7px 11px; font-size: 0.78rem; }
-}
-
-/* ===================== 34. "ENGINEERED BY CHAOS": THE LIVE SIGNAL (home hero) =====================
+/* ===================== 21. "ENGINEERED BY CHAOS": THE LIVE SIGNAL (home hero) =====================
    - the letters fizz with moving TV-static grain (a noise picture clipped to the text)
    - a thin glowing scanline sweeps through every few seconds
    - a blinking block cursor at the end
@@ -2157,10 +1254,10 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 .static-mark { position: relative; display: inline-flex; align-items: center; width: fit-content; }
 .hero .static-mark { display: flex; }
 .static-mark .sm-text {
-  color: var(--accent);
+  color: var(--accent-light);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -0.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(var(--accent), var(--accent));
+    linear-gradient(var(--accent-light), var(--accent-light));
   background-size: 90px 90px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -2211,7 +1308,6 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   height: 1.05em;
   margin-inline-start: 0.3em;
   background: var(--accent);
-  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.7);
   animation: sm-blink 1.05s steps(1) infinite;
 }
 @keyframes sm-blink { 50% { opacity: 0; } }
@@ -2221,7 +1317,7 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 }
 
 
-/* ===================== 35. MODS: TERMINAL, EGG HUNT, WHEELIE, CHAOS, NANI =====================
+/* ===================== 22. MODS: TERMINAL, EGG HUNT, WHEELIE, CHAOS, NANI =====================
    Everything made by assets/js/mods.js. */
 
 /* ---- Achievement note (bottom corner, so it doesn't sit on the light-mode jokes) ---- */
@@ -2237,8 +1333,8 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   padding: 12px 16px;
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
-  background: var(--rivets), var(--surface);
-  box-shadow: var(--glow);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -2278,10 +1374,10 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   flex-direction: column;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
-  background: rgba(11, 9, 7, 0.94);
+  background: rgba(23, 22, 20, 0.94);
   backdrop-filter: blur(8px);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.15), var(--glow);
-  color: #f5ebe0;
+  box-shadow: 0 30px 80px -20px rgba(90, 34, 4, 0.7), 0 0 0 1px rgba(var(--accent-rgb), 0.15);
+  color: #ece8df;
   font-family: var(--font-mono);
   font-size: 0.86rem;
   line-height: 1.55;
@@ -2308,11 +1404,11 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   gap: 12px;
   padding: 8px 12px;
   border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
-  color: #a8927e;
+  color: #a39d92;
   font-size: 0.78rem;
 }
 .term-dots { display: flex; gap: 6px; }
-.term-dots i { width: 10px; height: 10px; border-radius: 50%; background: #4a2e18; }
+.term-dots i { width: 10px; height: 10px; border-radius: 50%; background: #4d4943; }
 .term-dots i:first-child { background: var(--accent); }
 .term-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .term-close {
@@ -2330,7 +1426,7 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 .term-line a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 2px; }
 .term-ok { color: #9be37a; }
 .term-err { color: #ff6b5a; }
-.term-dim { color: #a8927e; }
+.term-dim { color: #a39d92; }
 .term-accent { color: var(--accent-light); }
 .term-form { display: flex; align-items: center; gap: 8px; padding: 6px 14px 12px; }
 .term-prompt { color: var(--accent); white-space: nowrap; }
@@ -2439,7 +1535,7 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, rgba(11, 9, 7, 0.55) 0 18%, rgba(11, 9, 7, 0.9) 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(23, 22, 20, 0.55) 0 18%, rgba(23, 22, 20, 0.9) 70%);
   cursor: pointer;
   animation: nani-in 0.14s ease-out;
   transition: opacity 0.35s;
@@ -2488,18 +1584,31 @@ html[data-theme="light"] .vibe-band .vibe-list li:nth-child(even)::after { backg
 }
 
 
-/* ===================== 36. LIGHT MODE WEARS OFF (2 minutes back to dark) =====================
-   mods.js slowly moves every colour variable from light to dark and puts
-   "light-fading" on <html> meanwhile. These few light-mode bits use fixed colours
-   above, so while fading they follow variables that mods.js moves too. */
-html.light-fading[data-theme="light"] body:not(.theme-guitar) {
-  background: radial-gradient(ellipse 80% 50% at 50% -10%, var(--fade-sky) 0%, transparent 60%), var(--bg);
-}
-html.light-fading[data-theme="light"] body:not(.theme-guitar) .site-header {
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  box-shadow: 0 1px 0 var(--line);
-}
-html.light-fading[data-theme="light"] body:not(.theme-guitar) :is(.btn-primary, .btn-ghost:hover, .badge-solid, .lang-switch button[aria-pressed="true"]),
-html.light-fading[data-theme="light"] body:not(.theme-guitar) ::selection { color: var(--fade-on-accent); }
-html.light-fading[data-theme="light"] .theme-industrial { --surface: var(--fade-ind-surface); }
-html.light-fading[data-theme="light"] body:not(.theme-guitar) .card { box-shadow: none; }
+/* ===================== 23. FINAL TOUCHES FOR THE EGGS ===================== */
+/* the switch once light mode is on: knob over on the sun side */
+html[data-theme="light"] .tt-knob { transform: translateX(26px); background: var(--text); color: var(--bg); }
+html[data-theme="light"][dir="rtl"] .tt-knob { transform: translateX(-26px); }
+html[data-theme="light"] .tt-sun { opacity: 0; }
+.tt-knob { transition: transform 0.35s var(--ease), background-color 0.35s; }
+.theme-toggle::after { content: ''; position: absolute; inset: -9px -4px; }      /* a finger-sized tap area */
+@media (max-width: 1199px) { .egg-toast { top: 74px; } .theme-toggle { order: 0; } }
+
+/* the footer cat follows the theme's orange */
+.egg-cat .px-o, .egg-cat .px-n { fill: var(--accent); }
+
+/* the terminal and the NANI frame are always dark, even in light mode */
+.term, .mod-nani { --text: #ece8df; --muted: #a39d92; --line: #3a3732; --accent-light: #ff9450; --accent-light-rgb: 255, 148, 80; }
+/* the prompt line shows the focus ring, since the bare input would look broken with one */
+.term-form:focus-within { outline: 2px solid var(--accent); outline-offset: -4px; }
+.term-close { min-width: 44px; min-height: 36px; }
+.term-launch { min-width: 44px; min-height: 44px; opacity: 0.8; }
+
+/* while the page is falling apart, the headlines go back to the old typeface */
+.chaos-on main :is(h1, h2, h3) { font-family: var(--font-hero); font-synthesis: none; text-transform: uppercase; }
+
+/* type "blueprint": the page shows its construction lines (mods.js) */
+.bp-grid { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.bp-grid > div { height: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.bp-grid i { background: rgba(var(--accent-rgb), 0.07); border-inline: 1px solid rgba(var(--accent-rgb), 0.3); }
+.blueprint-on main :is(section, .card, h1, h2, img, .btn, .model-frame) { outline: 1px dashed rgba(var(--accent-rgb), 0.75); outline-offset: 0; }
+.bp-size { position: absolute; z-index: 41; pointer-events: none; padding: 1px 6px; background: var(--accent); color: var(--on-accent); font: 500 12px/1.5 var(--font-mono); white-space: nowrap; direction: ltr; }

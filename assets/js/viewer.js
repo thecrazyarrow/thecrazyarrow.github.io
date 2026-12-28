@@ -5,6 +5,9 @@
   This file is a MODULE (see type="module" in the page), which
   means it can "import" code from other files. We import three.js,
   a library that draws 3D graphics with WebGL (your graphics card).
+  three.js lives in assets/js/three/ (version 0.160.0), so nothing here
+  depends on another website. It's big, so it only downloads when a
+  model is about to scroll into view.
 
   The big picture, for every <div class="model-frame">:
     1. wait until it scrolls into view
@@ -16,12 +19,24 @@
   lives in the data- attributes in the HTML (projects.html, manufacturing.html).
 */
 
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+let THREE;            // the library itself
+let OrbitControls;    // drag to rotate, scroll to zoom
+
+// Downloads three.js once, however many models ask for it
+let library = null;
+function loadLibrary() {
+  if (!library) {
+    library = Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+      .then(function (parts) { THREE = parts[0]; OrbitControls = parts[1].OrbitControls; });
+  }
+  return library;
+}
+
+// People who turn motion off get a model that stands still until they turn it
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Translated text from site.js, or the English one
+function say(key, english) { return typeof window.t === 'function' ? window.t(key, english) : english; }
 
 
 // ===================== 1. LOADING A FILE =====================
@@ -30,25 +45,28 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // on the file extension: "models/cap.stl" -> "stl".
 // It returns a Promise: a value that arrives LATER (files take time
 // to download). "await" further down waits for it.
-function loadModel(src) {
+// Each reader is its own file and only downloads if a model needs it.
+async function loadModel(src) {
   const ext = src.split('?')[0].split('.').pop().toLowerCase();
 
-  return new Promise(function (resolve, reject) {
-    if (ext === 'stl') {
-      // An STL is only shape (geometry), no colour, so we wrap it in a Mesh.
-      new STLLoader().load(src, function (geometry) {
-        resolve(new THREE.Mesh(geometry));
-      }, undefined, reject);
-    } else if (ext === 'obj') {
-      new OBJLoader().load(src, resolve, undefined, reject);
-    } else if (ext === '3mf') {
-      new ThreeMFLoader().load(src, resolve, undefined, reject);
-    } else if (ext === 'glb' || ext === 'gltf') {
-      new GLTFLoader().load(src, function (gltf) { resolve(gltf.scene); }, undefined, reject);
-    } else {
-      reject(new Error('Unsupported file type: .' + ext));
-    }
-  });
+  if (ext === 'stl') {
+    // An STL is only shape (geometry), no colour, so we wrap it in a Mesh.
+    const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+    return new THREE.Mesh(await new STLLoader().loadAsync(src));
+  }
+  if (ext === 'obj') {
+    const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
+    return new OBJLoader().loadAsync(src);
+  }
+  if (ext === '3mf') {
+    const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js');
+    return new ThreeMFLoader().loadAsync(src);
+  }
+  if (ext === 'glb' || ext === 'gltf') {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    return (await new GLTFLoader().loadAsync(src)).scene;
+  }
+  throw new Error('Unsupported file type: .' + ext);
 }
 
 // Paints every part of the model in one "filament" colour.
@@ -81,7 +99,7 @@ function createViewer(frame) {
   const status = frame.querySelector('.viewer-status');
   const card = frame.closest('.card, .featured-model');   // the box this viewer sits in
   const src = frame.dataset.model;                         // data-model="..."
-  const color = frame.dataset.color || '#ff7a1a';          // data-color, or orange
+  const color = frame.dataset.color || '#f26a1b';          // data-color, or orange
   const zUp = (frame.dataset.up || 'z') === 'z';           // data-up
 
   // --- the 3D world ---
@@ -91,13 +109,13 @@ function createViewer(frame) {
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
   scene.add(camera);
 
-  // alpha:true = see-through background, so the CSS gradient shows behind it
+  // alpha:true = see-through background, so the CSS background shows behind it
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // sharp, but capped for speed
   frame.prepend(renderer.domElement);   // put the <canvas> inside the frame
 
   // Soft light from everywhere (sky colour, ground colour)...
-  scene.add(new THREE.HemisphereLight(0xfff0e4, 0x2e1a0c, 1.6));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x35322d, 1.6));
   // ...plus a "key" light attached to the camera, so the side you're
   // looking at is always lit as you spin the model.
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -107,7 +125,7 @@ function createViewer(frame) {
   // OrbitControls = drag to rotate, scroll/pinch to zoom, right-drag to pan
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;       // smooth "coasting" after you let go
-  controls.autoRotate = true;          // slow turntable spin...
+  controls.autoRotate = !calm;         // slow turntable spin...
   controls.autoRotateSpeed = 1.2;
   controls.addEventListener('start', function () {
     controls.autoRotate = false;       // ...that stops once the visitor grabs it
@@ -126,7 +144,36 @@ function createViewer(frame) {
   // Double-click: back to the starting view
   renderer.domElement.addEventListener('dblclick', function () {
     controls.reset();
-    controls.autoRotate = true;
+    controls.autoRotate = !calm;
+  });
+
+  // Keyboard: Tab to the model, then arrow keys turn it, + and - zoom, 0 resets
+  const canvas = renderer.domElement;
+  const title = card && card.querySelector('h3');
+  const describe = function () {
+    canvas.setAttribute('aria-label', (title ? title.textContent + '. ' : '') +
+      say('viewer.keys', '3D model. Arrow keys turn it, plus and minus zoom, 0 resets.'));
+  };
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  describe();
+  document.addEventListener('langchange', describe);
+  canvas.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // where the camera is, as two angles and a distance around the model
+    const around = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    if (e.key === 'ArrowLeft') around.theta -= 0.15;
+    else if (e.key === 'ArrowRight') around.theta += 0.15;
+    else if (e.key === 'ArrowUp') around.phi -= 0.12;
+    else if (e.key === 'ArrowDown') around.phi += 0.12;
+    else if (e.key === '+' || e.key === '=') around.radius *= 0.9;
+    else if (e.key === '-') around.radius = Math.min(around.radius * 1.1, controls.maxDistance);
+    else if (e.key === '0') { controls.reset(); e.preventDefault(); return; }
+    else return;
+    e.preventDefault();                  // the page doesn't scroll at the same time
+    controls.autoRotate = false;
+    around.phi = Math.max(0.05, Math.min(Math.PI - 0.05, around.phi));
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(around));
   });
 
   // Fullscreen button. iPhones can't make a <div> fullscreen, so hide it there.
@@ -181,7 +228,7 @@ function createViewer(frame) {
 
     // Build plate grid in 10 mm squares, roughly twice the model's footprint
     const plate = Math.max(20, Math.ceil(Math.max(size.x, size.z) * 2 / 10) * 10);
-    const grid = new THREE.GridHelper(plate, Math.min(plate / 10, 60), 0x7a3f16, 0x2e1a0c);   // orange-brown "build plate" lines
+    const grid = new THREE.GridHelper(plate, Math.min(plate / 10, 60), 0x8a8478, 0x55514a);   // grey "build plate" lines, readable in both themes
     scene.add(grid);
 
     // Back the camera off until the whole model fits in view
@@ -222,10 +269,11 @@ function createViewer(frame) {
       console.warn('Could not load ' + src, error);
       const placeholder = new THREE.Mesh(
         new THREE.TorusKnotGeometry(10, 3, 120, 16),
-        new THREE.MeshBasicMaterial({ color: 0x7a3f16, wireframe: true })
+        new THREE.MeshBasicMaterial({ color: 0x8a8478, wireframe: true })
       );
       showOnPlate(placeholder);
       frame.classList.add('is-missing');
+      delete status.dataset.i18n;            // a language switch mustn't bring "Loading" back
       status.textContent = location.protocol === 'file:'
         ? 'Open this page with Live Server to load 3D files'
         : 'Model not found: add ' + src;
@@ -261,16 +309,37 @@ function addChip(list, text) {
 // Heads-up: browsers allow about 16 live 3D canvases per page. If the
 // library ever grows past ~14 models, split it across two pages.
 
-const viewers = new Map();   // frame -> its viewer
+const viewers = new Map();     // frame -> its viewer
+const nearby = new Set();      // the frames that are on (or close to) the screen right now
+
+async function wake(frame) {
+  if (!viewers.has(frame)) {
+    viewers.set(frame, null);                          // being built: don't start it twice
+    try {
+      await loadLibrary();
+      viewers.set(frame, createViewer(frame));
+    } catch (error) {
+      // No three.js (offline), or a browser without 3D graphics
+      console.warn('3D viewer could not start', error);
+      delete frame.querySelector('.viewer-status').dataset.i18n;
+      frame.querySelector('.viewer-status').textContent = say('viewer.off', 'This browser can’t show 3D models.');
+      frame.classList.add('is-missing');
+      return;
+    }
+  }
+  const viewer = viewers.get(frame);
+  if (viewer && nearby.has(frame)) viewer.start();     // it may have scrolled away while loading
+}
 
 const watcher = new IntersectionObserver(function (entries) {
   entries.forEach(function (entry) {
     const frame = entry.target;
     if (entry.isIntersecting) {
-      if (!viewers.has(frame)) viewers.set(frame, createViewer(frame));
-      viewers.get(frame).start();
-    } else if (viewers.has(frame)) {
-      viewers.get(frame).stop();
+      nearby.add(frame);
+      wake(frame);
+    } else {
+      nearby.delete(frame);
+      if (viewers.get(frame)) viewers.get(frame).stop();
     }
   });
 }, { rootMargin: '200px' });   // start 200px before it actually scrolls into view

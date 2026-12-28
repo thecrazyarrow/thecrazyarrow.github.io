@@ -17,17 +17,29 @@
   <meta property="og:title" content="About & Contact | Aaron Angel Netto">
   <meta property="og:description" content="An engineer who learns by building. Let's build something.">
   <meta property="og:url" content="https://thecrazyarrow.com/about.html">
-  <meta property="og:image" content="https://thecrazyarrow.com/assets/og-image.png">
+  <meta property="og:image" content="https://thecrazyarrow.com/assets/og/about.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Aaron Angel Netto">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b0907">
+  <meta name="theme-color" content="#171614">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Oxanium:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=202612111200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=202612281800">
   <script>
     document.documentElement.classList.add('js');
-    try { if (sessionStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); var l = localStorage.getItem('lang'); if (l === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } else if (l === 'ja') { document.documentElement.lang = 'ja'; } } catch (e) {}
+    try {
+      var r = document.documentElement;
+      if (sessionStorage.getItem('theme') === 'light') r.setAttribute('data-theme', 'light');
+      var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+      if (l === 'ar' || l === 'ja') {
+        r.lang = l;
+        if (l === 'ar') r.dir = 'rtl';
+        r.classList.add('lang-wait');                       // no flash of English first (site.css section 14)
+        setTimeout(function () { r.classList.remove('lang-wait'); }, 1500);
+      }
+    } catch (e) {}
   </script>
   <link rel="canonical" href="https://thecrazyarrow.com/about.html">
   <!-- Structured data: tells search engines and AI assistants who this site is about (schema.org) -->
@@ -69,19 +81,19 @@
       <h1 data-i18n="about.title">Engineer. Brother. Best friend. Artist.</h1>
     </section>
 
-    <section class="section container" style="padding-top:20px" aria-label="About me">
+    <section class="section container" aria-label="About me">
       <div class="split">
         <!-- One photo from assets/images/about/ -->
-        <div class="gallery reveal" style="margin-top:0" data-folder="assets/images/about" data-limit="1" data-placeholders="1"
+        <div class="gallery reveal" data-folder="assets/images/about" data-limit="1" data-placeholders="1"
              data-i18n-attr="data-alt:about.photoAlt" data-alt="Aaron Angel Netto"></div>
 
-        <!-- My story, in my own words. The <strong> bits get a highlighter stroke (site.css section 32). -->
+        <!-- My story, in my own words. The <strong> bits get a marker underline (site.css section 3). -->
         <div class="reveal about-story">
-          <p class="lead" data-i18n="about.p1">I'm Aaron, an electronics &amp; communication engineer. I grew up in a home with two loving, wonderful parents who <strong>backed me when the world gave up on me</strong>. Everything I build starts there.</p>
+          <p class="lead" data-i18n="about.p1">I’m Aaron, an electronics &amp; communication engineer. I grew up in a home with two loving, wonderful parents who <strong>backed me when the world gave up on me</strong>. Everything I build starts there.</p>
           <p data-i18n="about.adhd">I was always the odd one out, because of my ADHD. Instead of treating it as a weakness, I <strong>used it to make myself the best at what I do</strong>.</p>
-          <p data-i18n="about.p2">Engineer is just one of the titles. I'm also a best friend, a brother, and an artist of <strong>ridiculous proportions</strong>. I crave new stories, whether that's picking up a new skill or opening up an Instax Mini 12 at 1 a.m. to fix a fault its own support team called impossible. I do it all.</p>
-          <p data-i18n="about.p3">I taught myself guitar out of <strong>pure ego</strong>, because one guy in college told me not to touch his. Then I taught myself to sing. I'm in no way the best, and I don't care what anyone thinks of me. I built both my bikes through trial and error.</p>
-          <p data-i18n="about.p4">I hate giving up on anything, so I'll finish my degree however long it takes. Call me pretentious if you like; I was <strong>born from pure stubbornness</strong>.</p>
+          <p data-i18n="about.p2">Engineer is just one of the titles. I’m also a best friend, a brother, and an artist of <strong>ridiculous proportions</strong>. I crave new stories, whether that’s picking up a new skill or opening up an Instax Mini 12 at 1 a.m. to fix a fault its own support team called impossible. I do it all.</p>
+          <p data-i18n="about.p3">I taught myself guitar out of <strong>pure ego</strong>, because one guy in college told me not to touch his. Then I taught myself to sing. I’m in no way the best, and I don’t care what anyone thinks of me. I built both my bikes through trial and error.</p>
+          <p data-i18n="about.p4">I hate giving up on anything, so I’ll finish my degree however long it takes. Call me pretentious if you like; I was <strong>born from pure stubbornness</strong>.</p>
           <div class="btn-row">
             <a href="assets/resume/Aaron_Angel_Netto_CV.pdf" download class="btn btn-primary" data-i18n="common.cv">Download CV</a>
             <a href="#contact" class="btn btn-ghost" data-i18n="cta.button">Get in touch</a>
@@ -104,7 +116,7 @@
           <li data-i18n="vibe.7">ADHD as a weapon</li>
           <li data-i18n="vibe.2">Fixed what support called impossible</li>
           <li data-i18n="vibe.3">Built both bikes by trial and error</li>
-          <li data-i18n="vibe.4">Don't care what you think</li>
+          <li data-i18n="vibe.4">Don’t care what you think</li>
           <li data-i18n="vibe.5">Never giving up</li>
           <li data-i18n="vibe.6">Greatest of all time</li>
         </ul>
@@ -113,7 +125,7 @@
           <li data-i18n="vibe.7">ADHD as a weapon</li>
           <li data-i18n="vibe.2">Fixed what support called impossible</li>
           <li data-i18n="vibe.3">Built both bikes by trial and error</li>
-          <li data-i18n="vibe.4">Don't care what you think</li>
+          <li data-i18n="vibe.4">Don’t care what you think</li>
           <li data-i18n="vibe.5">Never giving up</li>
           <li data-i18n="vibe.6">Greatest of all time</li>
         </ul>
@@ -122,9 +134,9 @@
 
     <!-- ===================== EDUCATION + LANGUAGES ===================== -->
     <section class="section container" aria-label="Education and languages">
-      <div class="grid grid-2">
+      <div class="grid">
         <article class="card reveal">
-          <span class="eyebrow" data-i18n="about.edu.eyebrow">Education</span>
+          <h2 class="eyebrow" style="margin-bottom:20px" data-i18n="about.edu.eyebrow">Education</h2>
           <dl class="facts">
             <div>
               <dt>2021 – 2025</dt>
@@ -137,8 +149,8 @@
           </dl>
         </article>
         <article class="card reveal">
-          <span class="eyebrow" data-i18n="about.lang.eyebrow">Languages</span>
-          <ul class="chips" style="margin-top:6px">
+          <h2 class="eyebrow" data-i18n="about.lang.eyebrow">Languages</h2>
+          <ul class="chips chips-large" style="margin-top:14px">
             <li data-i18n="about.lang.en">English</li>
             <li data-i18n="about.lang.hi">Hindi</li>
             <li data-i18n="about.lang.ml">Malayalam</li>
@@ -150,10 +162,12 @@
 
     <!-- ===================== CONTACT ===================== -->
     <section id="contact" class="section container" aria-labelledby="contact-title">
-      <div class="cta-band reveal" style="text-align:start; margin-block:0">
-        <span class="eyebrow" data-i18n="cta.eyebrow">Hire me</span>
-        <h2 id="contact-title" data-i18n="cta.title">Let's build something</h2>
-        <div class="contact-grid" style="margin-top:24px">
+      <div class="contact">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="cta.eyebrow">Hire me</span>
+          <h2 id="contact-title" data-i18n="cta.title">Let’s build something</h2>
+        </div>
+        <div class="contact-grid">
           <div class="contact-links">
             <p data-i18n="contact.intro">Email is the fastest way to reach me, or send a message here.</p>
             <a href="mailto:aaronnetto78@gmail.com"><span data-icon="mail"></span>aaronnetto78@gmail.com</a>
@@ -166,13 +180,16 @@
             <input type="hidden" name="_subject" value="New message from thecrazyarrow.com">
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
             <label><span data-i18n="contact.name">Name</span>
-              <input type="text" name="name" required autocomplete="name">
+              <input type="text" name="name" required aria-describedby="err-name" autocomplete="name">
+              <span class="field-error" id="err-name"></span>
             </label>
             <label><span data-i18n="contact.email">Email</span>
-              <input type="email" name="email" required autocomplete="email">
+              <input type="email" name="email" required aria-describedby="err-email" autocomplete="email">
+              <span class="field-error" id="err-email"></span>
             </label>
             <label><span data-i18n="contact.message">Message</span>
-              <textarea name="message" required></textarea>
+              <textarea name="message" required aria-describedby="err-message"></textarea>
+              <span class="field-error" id="err-message"></span>
             </label>
             <button type="submit" class="btn btn-primary" data-i18n="contact.send">Send message</button>
             <p class="form-status" role="status" aria-live="polite"></p>
@@ -184,7 +201,7 @@
 
   <!-- No "Hire me" band here: this page IS the contact page -->
   <div id="site-footer"></div>
-  <script src="assets/js/site.js?v=202612111200" defer></script>
-  <script src="assets/js/mods.js?v=202612111200" defer></script>
+  <script src="assets/js/site.js?v=202612281800" defer></script>
+  <script src="assets/js/mods.js?v=202612281800" defer></script>
 </body>
 </html>

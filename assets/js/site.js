@@ -5,7 +5,7 @@
    1. Header, "Hire me" band and footer  (written ONCE here, used on every page)
    2. Language switch: EN / 日本語 / عربي
    3. Photos: hero, galleries, placeholders, lightbox
-   4. Videos found in assets/video
+   4. Videos found in assets/video, and YouTube posters
    5. Scroll fade-in + tap feedback on phones
    6. Orange sparks (home + industrial heroes)
    7. Contact form (Formspree, or email fallback)
@@ -59,6 +59,7 @@ const ICONS = {
   photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   link: '<path d="M4 4h16v16H4zM8 10v6M8 7v.01M12 16v-4a2 2 0 0 1 4 0v4M12 12v4"/>',
+  full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   camera: '<rect x="2" y="7" width="14" height="11" rx="2"/><path d="m16 11 6-3v9l-6-3"/><circle cx="9" cy="12.5" r="2.5"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -104,6 +105,10 @@ function buildChrome() {
   // Which page are we on? "/portfolio/garage.html" -> "garage.html"
   const here = location.pathname.split('/').pop() || 'index.html';
 
+  // For the title block in the footer: this page's number, and the page after it
+  const at = Math.max(0, PAGES.findIndex(p => p.file === here));
+  const next = PAGES[(at + 1) % PAGES.length];
+
   const links = PAGES.map(p =>
     `<li><a href="${p.file}"${p.file === here ? ' aria-current="page"' : ''} data-i18n="${p.key}">${p.en}</a></li>`
   ).join('');
@@ -122,12 +127,12 @@ function buildChrome() {
             <span class="tt-knob" aria-hidden="true">${icon('moon')}</span>
           </button>
           <div class="egg-lines" hidden>
-            <span data-i18n="egg.1">No, we don't like to blind ourselves.</span>
+            <span data-i18n="egg.1">No, we don’t like to blind ourselves.</span>
             <span data-i18n="egg.2">Really? You want to get flashbanged with light mode?</span>
-            <span data-i18n="egg.3">Nope. I won't allow it.</span>
+            <span data-i18n="egg.3">Nope. I won’t allow it.</span>
             <span data-i18n="egg.4">You sure you want to blind yourself?</span>
             <span data-i18n="egg.blind">Yo, you chose to blind yourself.</span>
-            <span data-i18n="egg.end">That's it, folks!</span>
+            <span data-i18n="egg.end">That’s it, folks!</span>
           </div>
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
                   data-i18n-attr="aria-label:nav.menu" aria-label="Open menu"><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -139,7 +144,7 @@ function buildChrome() {
                 <button type="button" data-lang="ja" lang="ja">日本語</button>
                 <button type="button" data-lang="ar" lang="ar">عربي</button>
               </div>
-              <a href="about.html#contact" class="btn btn-primary btn-hire" data-i18n="nav.hire">Hire me</a>
+              <a href="about.html#contact" class="btn btn-hire" data-i18n="nav.hire">Hire me</a>
             </div>
           </nav>
         </div>
@@ -152,11 +157,13 @@ function buildChrome() {
       <div class="container">
         <section class="cta-band reveal" aria-labelledby="cta-title">
           <span class="eyebrow" data-i18n="cta.eyebrow">Hire me</span>
-          <h2 id="cta-title" data-i18n="cta.title">Let's build something</h2>
-          <p data-i18n="cta.text">A project, a part nobody makes anymore, or a problem that needs a bit of chaos. I'm in.</p>
-          <div class="btn-row">
-            <a href="about.html#contact" class="btn btn-primary" data-i18n="cta.button">Get in touch</a>
-            <a href="${CV}" download class="btn btn-ghost" data-i18n="common.cv">Download CV</a>
+          <h2 id="cta-title" data-i18n="cta.title">Let’s build something</h2>
+          <div class="cta-side">
+            <p data-i18n="cta.text">A project, a part nobody makes anymore, or a fault someone called impossible. I’m in.</p>
+            <div class="btn-row">
+              <a href="about.html#contact" class="btn btn-primary" data-i18n="cta.button">Get in touch</a>
+              <a href="${CV}" download class="btn btn-ghost" data-i18n="common.cv">Download CV</a>
+            </div>
           </div>
         </section>
       </div>`;
@@ -167,17 +174,34 @@ function buildChrome() {
     footer.outerHTML = `
       <footer class="site-footer">
         <div class="container">
-          <div class="footer-inner">
-            <div>
-              <a href="index.html" class="brand" aria-label="Aaron Angel Netto, home">${BRAND_HTML}</a>
-              <p class="footer-note" data-i18n="footer.about">Aaron Angel Netto. Electronics &amp; communication engineer, maker and creator, based in Kuwait.</p>
+          <!-- A title block, like the corner of an engineering drawing -->
+          <dl class="title-block">
+            <div class="tb-cell tb-brand">
+              <dt class="sr-only">Site</dt>
+              <dd><a href="index.html" class="brand" aria-label="Aaron Angel Netto, home">${BRAND_HTML}</a>
+              <p class="footer-note" data-i18n="footer.about">Aaron Angel Netto. Engineer, brother, best friend and artist, based in Kuwait. Greatest of all time, and he knows it.</p></dd>
             </div>
-            <div class="footer-links">
-              <a href="mailto:${EMAIL}">${EMAIL}</a>
-              <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
-              <a href="${CV}" download data-i18n="common.cv">Download CV</a>
+            <div class="tb-cell tb-contact">
+              <dt data-i18n="footer.contact">Contact</dt>
+              <dd class="footer-links">
+                <a href="mailto:${EMAIL}">${EMAIL}</a>
+                <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="${CV}" download data-i18n="common.cv">Download CV</a>
+              </dd>
             </div>
-          </div>
+            <div class="tb-cell tb-drawn">
+              <dt data-i18n="footer.drawn">Drawn by</dt>
+              <dd>Aaron Angel Netto</dd>
+            </div>
+            <div class="tb-cell tb-sheet">
+              <dt data-i18n="footer.sheet">Sheet</dt>
+              <dd dir="ltr">${here === '404.html' ? '404' : at + 1} / ${PAGES.length}</dd>
+            </div>
+            <div class="tb-cell tb-next">
+              <dt data-i18n="footer.next">Next sheet</dt>
+              <dd><a href="${next.file}" data-i18n="${next.key}">${next.en}</a></dd>
+            </div>
+          </dl>
           <p class="season-greeting" hidden></p>
           <p class="copyright">&copy; <span id="year"></span> Aaron Angel Netto · engineered by chaos</p>
         </div>
@@ -193,10 +217,13 @@ function buildChrome() {
     const setOpen = open => {
       nav.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';   // the page behind the menu stays put
+      $$('main, .cta-band, .site-footer').forEach(el => { el.inert = open; });   // ...and Tab doesn't wander into it
     };
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    window.matchMedia('(min-width: 1200px)').addEventListener('change', () => setOpen(false));   // screen turned or resized
     $$('a', nav).forEach(a => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); } });
 
     // Touching anywhere outside the open menu closes it.
     // That touch ONLY closes the menu: it won't also press whatever was under
@@ -254,8 +281,8 @@ function loadFontFor(code) {
 
 async function setLanguage(code) {
   if (!(code in LANGS)) code = 'en';
-  baseDict = await loadDict('en');
-  dict = code === 'en' ? baseDict : await loadDict(code);
+  loadFontFor(code);
+  [baseDict, dict] = await Promise.all([loadDict('en'), loadDict(code)]);
 
   // Text content
   $$('[data-i18n]').forEach(el => {
@@ -266,7 +293,7 @@ async function setLanguage(code) {
       const decode = document.createElement('textarea');
       decode.innerHTML = value;
       document.title = decode.value;
-    } else {
+    } else if (el.innerHTML !== value) {
       el.innerHTML = value;
     }
     // "i18n-optional" elements hide themselves when their text is empty
@@ -288,10 +315,11 @@ async function setLanguage(code) {
   // The <html> tag: language and direction. dir="rtl" flips the layout.
   document.documentElement.lang = code;
   document.documentElement.dir = LANGS[code];
-  loadFontFor(code);
 
   $$('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === code)));
   storageSet('lang', code);
+
+  document.documentElement.classList.remove('lang-wait');    // the words are in: show the page
 
   // Let other parts (galleries, progress bars) refresh their text
   document.dispatchEvent(new CustomEvent('langchange', { detail: code }));
@@ -317,7 +345,8 @@ function pictureHTML(photo, alt, eager) {
   // encodeURI: file names with spaces (like WhatsApp photos) become safe web addresses
   const webp = photo.webp ? `<source srcset="${encodeURI(photo.webp)}" type="image/webp">` : '';
   const loading = eager ? 'eager' : 'lazy';
-  return `<picture>${webp}<img src="${encodeURI(photo.src)}" alt="${alt}" loading="${loading}" decoding="async"></picture>`;
+  const size = photo.w && photo.h ? ` width="${photo.w}" height="${photo.h}"` : '';
+  return `<picture>${webp}<img src="${encodeURI(photo.src)}" alt="${alt}"${size} loading="${loading}" decoding="async"></picture>`;
 }
 
 function placeholderHTML() {
@@ -415,7 +444,8 @@ function layoutGallery(gallery) {
   gallery.dataset.laidOutAt = Math.round(width);
 
   const gap = parseFloat(getComputedStyle(gallery).rowGap) || 14;
-  const target = Math.max(180, Math.min(300, width * 0.3));   // ideal row height: ~180px phone, ~300px laptop
+  // data-size="large" on a gallery = bigger photos, more rows
+  const target = gallery.dataset.size === 'large' ? Math.max(240, Math.min(620, width * 0.42)) : Math.max(180, Math.min(300, width * 0.3));   // ideal row height: ~180px phone, ~300px laptop
   const maxRow = target * 1.7;                                   // never taller than this (a lone photo stays sensible)
   const ars = buttons.map(b => Number(b.dataset.ar) || 4 / 3);
 
@@ -443,40 +473,72 @@ function layoutGallery(gallery) {
   gallery.replaceChildren(frag);
 }
 
-// Click a photo: show it big. NEW: <dialog> has showModal() and close() built in.
+// Click a photo: show it big. <dialog> has showModal() and close() built in.
+// Arrow keys, the two arrow buttons or a sideways swipe move through that gallery.
 function setupLightbox() {
   let box = null;
+  let set = [];      // the photos of the gallery that was opened
+  let at = 0;
+
+  function show(i) {
+    at = (i + set.length) % set.length;
+    $('img', box).src = set[at].dataset.full;
+    $('img', box).alt = set[at].getAttribute('aria-label') || '';
+    $('.lb-count', box).textContent = `${at + 1} / ${set.length}`;
+  }
+
+  function build() {
+    box = document.createElement('dialog');
+    box.className = 'lightbox';
+    box.innerHTML = `<img alt=""><div class="lb-bar">
+      <button type="button" class="lb-prev">←</button><span class="lb-count" dir="ltr"></span><button type="button" class="lb-next">→</button>
+      <button type="button" class="lb-close"></button></div>`;
+    document.body.appendChild(box);
+    $('.lb-prev', box).addEventListener('click', () => show(at - 1));
+    $('.lb-next', box).addEventListener('click', () => show(at + 1));
+    $('.lb-close', box).addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    let startX = null;
+    box.addEventListener('touchstart', e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    box.addEventListener('touchend', e => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 60 && set.length > 1) show(at + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+  }
+
   document.addEventListener('click', e => {
     const btn = e.target.closest('.gallery button[data-full]');
     if (!btn) return;
-    if (!box) {
-      box = document.createElement('dialog');
-      box.className = 'lightbox';
-      box.innerHTML = '<img alt=""><button type="button"></button>';
-      box.addEventListener('click', ev => { if (ev.target === box || ev.target.tagName === 'BUTTON') box.close(); });
-      document.body.appendChild(box);
-    }
-    $('img', box).src = btn.dataset.full;
-    $('img', box).alt = btn.getAttribute('aria-label') || '';
-    $('button', box).textContent = t('common.close', 'Close');
+    if (!box) build();
+    set = $$('button[data-full]', btn.closest('.gallery'));
+    $('.lb-close', box).textContent = t('common.close', 'Close');
+    $('.lb-prev', box).setAttribute('aria-label', t('common.prev', 'Previous photo'));
+    $('.lb-next', box).setAttribute('aria-label', t('common.next', 'Next photo'));
+    ['.lb-prev', '.lb-next', '.lb-count'].forEach(c => { $(c, box).hidden = set.length < 2; });
+    show(set.indexOf(btn));
     box.showModal();
   });
 }
 
-// The home hero photo: the first image in zynx/
+// The home hero photo: the first image in zynx/. It's already written in the HTML so
+// it shows instantly; this only swaps it if you've put a different photo first.
 function renderHero() {
   const slot = $('.hero-photo[data-folder]');
-  if (!slot) return;
+  const img = slot && $('img', slot);
+  if (!img) return;
   // data-pick chooses a specific photo; otherwise the first one in the folder
   const list = photosIn(slot.dataset.folder);
   const first = (slot.dataset.pick && list.find(p => p.src === slot.dataset.pick)) || list[0];
-  if (first) {
-    // encodeURI turns spaces in file names (like "hero .jpeg") into %20 so CSS can read them
-    slot.style.backgroundImage = `url("${encodeURI(first.webp || first.src)}")`;
-    slot.classList.remove('is-empty');
-  } else {
-    slot.classList.add('is-empty');
-  }
+  if (!first || encodeURI(first.src) === img.getAttribute('src')) return;
+  const source = $('source', slot);
+  if (source) { if (first.webp) source.srcset = encodeURI(first.webp); else source.remove(); }
+  img.src = encodeURI(first.src);
 }
 
 // Swap the text logo for the real logo (and favicon) once logo.svg exists
@@ -502,35 +564,76 @@ function renderVideos() {
     const section = list.closest('[data-hide-if-empty]');
     if (section) section.hidden = found.length === 0;
     list.innerHTML = found.map(src =>
-      `<div class="video-frame"><video src="${src}" controls preload="none" playsinline></video></div>`
+      `<div class="video-frame"><video src="${encodeURI(src)}#t=0.1" controls preload="metadata" playsinline></video></div>`
     ).join('');
+  });
+}
+
+
+// ===================== 4b. YOUTUBE POSTERS =====================
+// content.html: <a class="yt" href="https://www.youtube.com/watch?v=ID" data-yt="ID" data-title="...">
+// Shows only the video's picture. Press it and the real player loads in its place,
+// so the page never has to load ten players at once. (Without JavaScript the link
+// simply opens YouTube.)
+function setupVideoPosters() {
+  $$('.yt[data-yt]').forEach(link => {
+    const id = link.dataset.yt;
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = '';
+    // The tall version of the picture first. Not every video has one: YouTube then sends
+    // a tiny grey image or an error, and we use the normal one (always there).
+    const fallback = () => {
+      if (img.dataset.fallback) { img.remove(); return; }       // no picture at all: just the play button
+      img.dataset.fallback = '1';
+      img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    };
+    img.addEventListener('error', fallback);
+    img.addEventListener('load', () => { if (img.naturalWidth <= 120) fallback(); });
+    img.src = `https://i.ytimg.com/vi/${id}/oardefault.jpg`;
+    link.prepend(img);
+
+    link.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;     // open in a new tab still works
+      e.preventDefault();
+      const box = document.createElement('div');
+      box.className = 'yt';
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1" title="${link.dataset.title}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      link.replaceWith(box);
+      $('iframe', box).focus();
+    });
   });
 }
 
 
 // ===================== 5. SCROLL FADE-IN + TAP FEEDBACK =====================
 
+// Everything in one section fades in at the same moment, as one piece.
 function setupReveal() {
   const items = $$('.reveal');
+  document.documentElement.classList.add('js-ready');     // switches off the "show anyway" safety net in site.css
   if (reducedMotion || !('IntersectionObserver' in window)) {
     items.forEach(el => el.classList.add('is-visible'));
     return;
   }
+  const groupOf = el => el.closest('section, .rows') || el;
   const watcher = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        watcher.unobserve(entry.target);   // animate once, then stop watching
-      }
+      if (!entry.isIntersecting) return;
+      const group = entry.target;
+      items.filter(el => groupOf(el) === group).forEach(el => el.classList.add('is-visible'));
+      watcher.unobserve(group);          // animate once, then stop watching
     });
-  }, { threshold: 0.12 });
-  items.forEach(el => watcher.observe(el));
+  }, { rootMargin: '0px 0px -8% 0px' });
+  new Set(items.map(groupOf)).forEach(group => watcher.observe(group));
 }
 
-// Phones have no "hover", so a tap gives the card the same lift for a moment
 // Card spotlight: as the mouse moves over a card, tell the card WHERE the
-// mouse is (--mx, --my). The CSS draws a glow centred on that spot, so the
-// card lights up most right under the cursor (section 25 in site.css).
+// mouse is (--mx, --my). The CSS draws a soft light on that spot, so the
+// row lights up most right under the cursor (section 7 in site.css).
 function setupCardSpotlight() {
   if (!window.matchMedia('(hover: hover)').matches) return;   // phones: no mouse, no spotlight
   let pending = 0;
@@ -549,6 +652,7 @@ function setupCardSpotlight() {
   }, { passive: true });
 }
 
+// Phones have no "hover", so a tap lights the row's line up for a moment
 function setupTapFeedback() {
   document.addEventListener('touchstart', e => {
     const card = e.target.closest('.card');
@@ -567,7 +671,7 @@ function setupSparks() {
   if (reducedMotion) return;
   $$('canvas.sparks').forEach(canvas => {
     const ctx = canvas.getContext('2d');
-    // spark colours follow the theme (light mode makes them blue)
+    // spark colours follow the theme
     let sparkRGB, sparkGlow;
     const readColours = () => {
       const css = getComputedStyle(canvas);
@@ -587,7 +691,7 @@ function setupSparks() {
     }
     function newSpark(anywhere) {
       return {
-        x: w * (0.35 + Math.random() * 0.65),           // mostly on the photo side
+        x: w * Math.random(),
         y: anywhere ? Math.random() * h : h + 10,
         r: 0.6 + Math.random() * 1.6,
         vy: 0.15 + Math.random() * 0.45,
@@ -689,20 +793,33 @@ function addGears() {
     const spin = reducedMotion ? '' :
       `<animateTransform attributeName="transform" type="rotate" from="${start}" to="${start + 360 * g.dir}"
         dur="${(PERIOD * g.teeth) / gears[0].teeth}s" repeatCount="indefinite"/>`;
+    const reach = (g.teeth * MODULE) / 2 + 16;          // centre lines poke out past the teeth
     return `<g transform="translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})">
         <g transform="rotate(${start})"><path class="gear-body" d="${gearPath(g.teeth)}"/>${spin}</g>
+        <path class="gear-centre" d="M${-reach} 0H${reach}M0 ${-reach}V${reach}"/>
         <circle class="gear-axle" r="${MODULE * 0.7}"/>
       </g>`;
   }).join('');
 
-  $$('.hero, .page-hero, [data-decor]').forEach(hero => {   // data-decor: an extra spot for them (guitar page)
+  $$('.page-hero, [data-decor]').forEach(hero => {   // data-decor: an extra spot for them (home, guitar page)
     const box = document.createElement('div');
     box.className = 'gears';
     box.setAttribute('aria-hidden', 'true');
     // The guitar page gets floating instruments instead of gears
-    const art = document.body.classList.contains('theme-guitar') ? musicSVG() : svgGears;
-    box.innerHTML = `<svg viewBox="-215 -105 320 310" xmlns="http://www.w3.org/2000/svg">${art}</svg>`;
+    const music = document.body.classList.contains('theme-guitar');
+    // viewBox = the frame around the whole drawing, so no tooth is ever cut off.
+    // The drawing sits at the page's outer edge (home: under its heading, on the inner edge).
+    const side = hero.classList.contains('gear-slot') ? 'xMinYMin' : 'xMaxYMid';
+    box.innerHTML = music
+      ? `<svg viewBox="0 0 220 380" preserveAspectRatio="xMaxYMid meet" xmlns="http://www.w3.org/2000/svg">${musicSVG()}</svg>`
+      : `<svg viewBox="-236 -142 343 356" preserveAspectRatio="${side} meet" xmlns="http://www.w3.org/2000/svg">${svgGears}</svg>`;
     hero.prepend(box);
+
+    // Off screen? Then they stand still, so they never cost battery for nothing.
+    const svg = $('svg', box);
+    if ('IntersectionObserver' in window && svg.pauseAnimations) {
+      new IntersectionObserver(([e]) => (e.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations())).observe(box);
+    }
   });
 }
 
@@ -743,14 +860,14 @@ const MUSIC_SHAPES = {
 };
 // [shape, x, y, scale, tilt in degrees, seconds per bob, 'gold' = drawn in gold]
 const MUSIC_LAYOUT = [
-  ['guitar',   -40,  60, 2.5,  24, 9],
-  ['drum',    -150, 135, 1.8,  -6, 7],
-  ['fork',      60, -30, 1.9, -16, 8],
-  ['note',    -150, -40, 2.1,  10, 6],
-  ['notes',     20, 150, 1.8,  -8, 7.5],
-  ['electric',  85, 105, 1.5, -28, 10, 'gold'],
-  ['note',      70,  30, 1.2, -12, 5.5, 'gold'],
-  ['fork',    -200,  50, 1.2,  18, 6.5],
+  ['guitar',    80, 150, 2.3,  24, 9],
+  ['drum',      60, 318, 1.55, -6, 7],
+  ['fork',     196,  66, 1.5, -16, 8],
+  ['note',      28,  62, 1.8,  10, 6],
+  ['notes',    142, 350, 1.6,  -8, 7.5],
+  ['electric', 172, 248, 1.5, -28, 10, 'gold'],
+  ['note',     194, 160, 1.2, -12, 5.5, 'gold'],
+  ['fork',      20, 226, 1.1,  18, 6.5],
 ];
 
 function musicSVG() {
@@ -771,24 +888,24 @@ function musicSVG() {
 //   2nd try: same, plus a faint "flashbang"           -> line egg.2
 //   3rd try: the switch shakes its head "no"          -> line egg.3
 //   4th try: one last warning                         -> line egg.4
-//   5th try: fine. Light mode (sky blue & grey-white) switches on, and a pixel
+//   5th try: fine. Light mode (warm off-white) switches on, and a pixel
 //            cat in the middle of the screen says egg.blind, then turns to dust.
 // Going back to dark is one click. Turning light mode on again means going
 // through the whole joke again (the old Easter egg always stays). The tries are
 // counted in sessionStorage. The chosen mode carries over between pages during
 // a visit (sessionStorage), but every new visit starts in dark mode.
 // The lines themselves are in the i18n files (egg.1 ... egg.4, egg.blind).
-// The colours for light mode are in site.css section 30.
+// The colours for light mode are at the top of site.css.
 
 
 const isLight = () => document.documentElement.dataset.theme === 'light';
 
-// The browser bar colour on phones follows the mode (the guitar page stays dark)
+// The browser bar colour on phones follows the mode
 function syncThemeColor() {
   const meta = $('meta[name="theme-color"]');
   if (!meta) return;
   if (!meta.dataset.dark) meta.dataset.dark = meta.content;
-  meta.content = isLight() && !document.body.classList.contains('theme-guitar') ? '#e9edf1' : meta.dataset.dark;
+  meta.content = isLight() ? '#f3f1eb' : meta.dataset.dark;
 }
 
 function setTheme(light) {
@@ -868,7 +985,7 @@ function setupLightModeEgg() {
 // pops up in the middle of the screen with a speech bubble, holds for a
 // moment, then breaks into tiny squares that drift up and away, one side
 // first, like dust in the wind.
-//   w = white face   s = soft shadow   o = outline (sky blue, the theme colour)
+//   w = white face   s = soft shadow   o = outline (orange, the theme colour)
 //   e = eye rim      k = pupil         c = the little light in each eye
 //   n = nose         x = whiskers      . = empty
 const BLIND_HOLD_MS = 2200;   // how long the cat stays before crumbling
@@ -919,18 +1036,18 @@ function blindCat() {
   a.scale(dpr, dpr);
   const css = getComputedStyle(document.documentElement);
   const col = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
-  const accent = col('--accent', '#1497e0');
+  const accent = col('--accent', '#f26a1b');
   const colors = {
-    w: '#ffffff', s: '#dbe7f1', o: accent,
-    e: '#5b6672', k: '#151a20', c: '#ffffff',
-    n: '#e9c3c9', x: '#8fa7bb',
+    w: '#ffffff', s: '#e4e0d6', o: accent,
+    e: '#625e56', k: '#1a1917', c: '#ffffff',
+    n: '#e9c3c9', x: '#8f897e',
   };
 
   const cols = BLIND_CAT_PIXELS[0].length, rows = BLIND_CAT_PIXELS.length;
   const px = Math.max(6, Math.min(22, Math.floor(Math.min(W * 0.86 / cols, H * 0.58 / rows))));  // size of one "pixel": big
   const catW = cols * px, catH = rows * px;
   const fs = Math.max(15, Math.min(22, W / 26));
-  a.font = `600 ${fs}px Oxanium, "Segoe UI", sans-serif`;
+  a.font = `600 ${fs}px Archivo, "Segoe UI", sans-serif`;
   a.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 
   // wrap the text to fit narrow phones
@@ -952,7 +1069,7 @@ function blindCat() {
   const bx = (W - bubW) / 2;
 
   // the bubble
-  a.fillStyle = col('--surface', '#f6f8fa');
+  a.fillStyle = col('--surface', '#eae7df');
   a.strokeStyle = accent;
   a.lineWidth = 2;
   a.beginPath();
@@ -966,7 +1083,7 @@ function blindCat() {
   a.fill();
   a.stroke();
   a.fillRect(W / 2 - 9, top + bubH - 2, 18, 3);        // hide the bubble's edge where the tail joins
-  a.fillStyle = col('--text', '#0c2238');
+  a.fillStyle = col('--text', '#1a1917');
   a.textAlign = 'center';
   a.textBaseline = 'middle';
   lines.forEach((l, i) => a.fillText(l, W / 2, top + 13 + lineH * (i + 0.5)));
@@ -990,7 +1107,7 @@ function blindCat() {
     }
   });
   a.save();
-  a.shadowColor = `rgba(${col('--accent-rgb', '20, 151, 224')}, 0.85)`;
+  a.shadowColor = `rgba(${col('--accent-rgb', '242, 106, 27')}, 0.45)`;
   a.shadowBlur = px * 2.5 * dpr;
   a.drawImage(catCanvas, 0, 0, W, H);
   a.restore();
@@ -1339,7 +1456,7 @@ function setupFeaturedEgg() {
 // ===================== 6d3. "ENGINEERED BY CHAOS": THE LIVE SIGNAL (HOME PAGE) =====================
 // Every few seconds the line scrambles into random symbols, then decodes back
 // to "engineered by chaos" from left to right. The static grain, scanline and
-// cursor are pure CSS (site.css section 34). It only runs while the line is on
+// cursor are pure CSS (site.css section 21). It only runs while the line is on
 // screen and the tab is visible, and not at all for people who turn motion off.
 const STATIC_GLYPHS = '!<>-_/\\[]{}=+*^?#%01';
 
@@ -1455,9 +1572,31 @@ function setupContactForm() {
   const form = $('#contact-form');
   if (!form) return;
   const status = $('.form-status', form);
+  form.noValidate = true;                 // we show our own messages, in the visitor's language
+  const fields = $$('input[required], textarea[required]', form);
+
+  // What exactly is wrong with this box? Returns a text key, or '' when it's fine.
+  const problem = el => {
+    if (!el.value.trim()) return `contact.need.${el.name}`;
+    if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) return 'contact.badEmail';
+    return '';
+  };
+  const check = el => {
+    const key = problem(el);
+    el.setAttribute('aria-invalid', String(!!key));
+    const note = $('#' + el.getAttribute('aria-describedby'));
+    note.textContent = key ? t(key) : '';
+    return !key;
+  };
+  // once a box has been marked wrong, it clears the moment it's fixed
+  fields.forEach(el => el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(el); }));
+  document.addEventListener('langchange', () => fields.forEach(el => { if (el.getAttribute('aria-invalid') === 'true') check(el); }));
+  const say = (text, bad) => { status.textContent = text; status.classList.toggle('is-error', !!bad); };
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    const wrong = fields.filter(el => !check(el));
+    if (wrong.length) { say(''); wrong[0].focus(); return; }
     const data = new FormData(form);
 
     if (form.action.includes('YOUR_FORM_ID')) {
@@ -1467,14 +1606,14 @@ function setupContactForm() {
       return;
     }
 
-    status.textContent = t('contact.sending', 'Sending…');
+    say(t('contact.sending', 'Sending…'));
     try {
       const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(res.status);
       form.reset();
-      status.textContent = t('contact.sent', 'Thanks! Your message is on its way.');
+      say(t('contact.sent', 'Thanks! Your message is on its way.'));
     } catch (err) {
-      status.textContent = t('contact.error', 'That didn\'t send. Please email me directly.');
+      say(navigator.onLine ? t('contact.error', 'That didn’t send. Please email me directly.') : t('contact.offline', 'You’re offline, so nothing was sent. Reconnect and press Send again.'), true);
     }
   });
 }
@@ -1512,7 +1651,8 @@ function renderProgress() {
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', '100');
     // wait one frame so the bar animates from 0
-    requestAnimationFrame(() => ($('span', bar).style.width = value + '%'));
+    const rtl = document.documentElement.dir === 'rtl';
+    requestAnimationFrame(() => ($('span', bar).style.clipPath = `inset(0 ${rtl ? 0 : 100 - value}% 0 ${rtl ? 100 - value : 0}%)`));
   });
 }
 
@@ -1569,7 +1709,7 @@ function letItSnow() {
     w = window.innerWidth; h = window.innerHeight;
     canvas.width = w * ratio; canvas.height = h * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = w < 700 ? 35 : 75;
+    const count = w < 700 ? 24 : 48;
     while (flakes.length < count) flakes.push(newFlake(true));
     flakes.length = count;
   }
@@ -1622,6 +1762,9 @@ async function init() {
   setupFeaturedEgg();
   setupStaticMark();
   setupSong();
+  setupVideoPosters();
+  setupReveal();
+  setupSparks();
 
   // A link like about.html?lang=ja opens straight in Japanese
   const fromLink = new URLSearchParams(location.search).get('lang');
@@ -1636,9 +1779,11 @@ async function init() {
 
   // Placeholder text and progress bars follow the language
   document.addEventListener('langchange', () => { renderGalleries(); renderProgress(); });
-
-  setupReveal();
-  setupSparks();
 }
 
-init();
+// If anything above ever breaks, the page still shows all its content
+init().catch(err => {
+  console.error(err);
+  document.documentElement.classList.remove('lang-wait');
+  $$('.reveal').forEach(el => el.classList.add('is-visible'));
+});

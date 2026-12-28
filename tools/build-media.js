@@ -58,6 +58,11 @@ function allFolders(dir) {
 async function main() {
   const media = { generated: new Date().toISOString(), logo: null, folders: {}, videos: [] };
   let made = 0;
+  const oldSizes = {};
+  try {
+    const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'media.json'), 'utf8'));
+    Object.values(old.folders).flat().forEach(p => { if (p.w && p.h) oldSizes[p.src] = { w: p.w, h: p.h }; });
+  } catch (e) { /* first run: nothing to keep */ }
 
   for (const rootName of IMAGE_ROOTS) {
     for (const folder of allFolders(path.join(ROOT, rootName))) {
@@ -93,6 +98,12 @@ async function main() {
           }
           if (fs.existsSync(webpPath)) entry.webp = toWeb(path.relative(ROOT, webpPath));
         }
+        // The photo's size, so the page can reserve its space before it loads.
+        // Without sharp, keep the size written by an earlier run.
+        if (sharp) {
+          const m = await sharp(entry.webp ? path.join(ROOT, entry.webp) : full).metadata();
+          entry.w = m.width; entry.h = m.height;
+        } else if (oldSizes[entry.src]) Object.assign(entry, oldSizes[entry.src]);
         list.push(entry);
       }
 

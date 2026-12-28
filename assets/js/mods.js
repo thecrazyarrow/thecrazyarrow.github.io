@@ -10,8 +10,9 @@
         Konami code  (↑ ↑ ↓ ↓ ← → ← → B A)  -> Ava does a wheelie across the screen
         type "chaos" anywhere                -> the page falls apart, then rebuilds itself
         type "nani"  anywhere                -> a manga impact frame (for the anime club)
+        type "blueprint" anywhere            -> the page shows its construction lines and sizes
       Phones have no keyboard, so the terminal can run all of them too
-      (commands: ride, chaos, nani).
+      (commands: ride, chaos, nani, blueprint).
 
   It uses helpers from site.js ($, $$, t, setTheme, setLanguage, ...).
   Both files are loaded with "defer", so site.js always runs first.
@@ -32,6 +33,7 @@ const EGGS = [
   { id: 'konami',   name: 'Wheelie',          hint: 'Up up down down, and you know the rest.' },
   { id: 'chaos',    name: 'Engineered',       hint: 'Type the one word this site is built on.' },
   { id: 'nani',     name: 'NANI?!',           hint: 'Ask the site "what?!" the way anime does.' },
+  { id: 'blueprint', name: 'Drawn to scale',  hint: 'Every build starts as one of these. Usually blue. Type it.' },
 ];
 
 function foundEggs() {
@@ -103,6 +105,7 @@ const TERM_COMMANDS = {
   ride:     'take Ava out',
   chaos:    'unleash it',
   nani:     '...',
+  blueprint: 'show the construction lines',
   history:  'commands you typed',
   date:     'today',
   echo:     'say something',
@@ -231,7 +234,7 @@ function runCommand(line) {
 
   switch (c) {
     case 'help':
-      Object.entries(TERM_COMMANDS).forEach(([name, what]) => termPrint(`  ${name.padEnd(10)} ${what}`));
+      Object.entries(TERM_COMMANDS).forEach(([name, what]) => termPrint(`  ${name.padEnd(11)} ${what}`));
       termPrint('Tab completes, ↑ ↓ scroll your history, Esc closes.', 'dim');
       break;
 
@@ -305,8 +308,8 @@ function runCommand(line) {
     case 'garage':
       [['ava', 'Ava'], ['toraa', 'Toraa']].forEach(([key, name]) => {
         termPrint(`${name} · ${plain(t(`garage.${key}.model`))} · ${plain(t(`garage.${key}.badge`))}`, 'accent');
-        // every mod line that exists for this bike: e1, e2 ... i1 ... m1 ... b1 ... el1 ...
-        ['e', 'i', 'm', 'b', 'el'].forEach(group => {
+        // every mod line that exists for this bike: e1, e2 ... i1 ... m1 ... b1 ... el1 ... c1 ... t1 ... f1
+        ['e', 'i', 'm', 'b', 'el', 'c', 't', 'f'].forEach(group => {
           for (let n = 1; n <= 8; n++) {
             const text = plain(t(`garage.${key}.${group}${n}`));
             if (text) termPrint(`  ▸ ${text}`);
@@ -389,6 +392,8 @@ function runCommand(line) {
     case 'ride':  closeTerminal(); setTimeout(rideAva, 250); break;
     case 'chaos': closeTerminal(); setTimeout(unleashChaos, 250); break;
     case 'nani':  closeTerminal(); setTimeout(naniFrame, 250); break;
+
+    case 'blueprint': closeTerminal(); setTimeout(toggleBlueprint, 250); break;
 
     case 'history':
       termHistory.forEach((h, i) => termPrint(`  ${String(i + 1).padStart(3)}  ${h}`));
@@ -616,7 +621,43 @@ function naniFrame() {
 }
 
 
-// ===================== 3d. LISTENING FOR THE SECRET INPUTS =====================
+// ===================== 3d. TYPE "BLUEPRINT": CONSTRUCTION LINES =====================
+// Shows the 12-column grid the pages are laid out on, dashed outlines around every
+// part, and the size in pixels of headlines and photos, like dimensions on a drawing.
+// Type it again (or press Esc) to put it away.
+function toggleBlueprint() {
+  const root = document.documentElement;
+  const on = root.classList.toggle('blueprint-on');
+  $$('.bp-grid, .bp-size').forEach(el => el.remove());
+  if (!on) return;
+  eggFound('blueprint');
+
+  const grid = document.createElement('div');
+  grid.className = 'bp-grid';
+  grid.setAttribute('aria-hidden', 'true');
+  grid.innerHTML = `<div class="container">${'<i></i>'.repeat(12)}</div>`;
+  document.body.appendChild(grid);
+
+  $$('main h1, main h2:not(.sr-only), main img, main .model-frame').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 90 || r.height < 24) return;
+    const tag = document.createElement('span');
+    tag.className = 'bp-size';
+    tag.setAttribute('aria-hidden', 'true');
+    tag.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+    tag.style.left = Math.max(0, r.left + window.scrollX) + 'px';
+    tag.style.top = (r.top + window.scrollY) + 'px';
+    document.body.appendChild(tag);
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.documentElement.classList.contains('blueprint-on')) toggleBlueprint();
+});
+// the sizes are only true for this window size, so a resize puts it away
+window.addEventListener('resize', () => { if (document.documentElement.classList.contains('blueprint-on')) toggleBlueprint(); });
+
+
+// ===================== 3e. LISTENING FOR THE SECRET INPUTS =====================
 function setupSecretInputs() {
   let konamiPos = 0;
   let typed = '';
@@ -635,6 +676,7 @@ function setupSecretInputs() {
       typed = (typed + key).slice(-10);
       if (typed.endsWith('chaos')) { typed = ''; unleashChaos(); }
       else if (typed.endsWith('nani')) { typed = ''; naniFrame(); }
+      else if (typed.endsWith('blueprint')) { typed = ''; toggleBlueprint(); }
     }
   });
 }
@@ -643,41 +685,28 @@ function setupSecretInputs() {
 
 // ===================== 4. LIGHT MODE WEARS OFF =====================
 // Light mode doesn't last. From the moment it switches on, the page slowly
-// slides back to dark over 2 minutes: the grey-white dims towards black and
-// the sky blue warms back into orange, a tiny step every quarter second, so
+// slides back to dark over 2 minutes: the warm white dims towards charcoal,
+// a tiny step every quarter second, so
 // you never see it move, you just notice it's darker. At the end it's fully
 // dark mode again. It keeps counting across pages (sessionStorage), and
 // flipping the switch back to dark yourself stops it straight away.
 const LIGHT_LIFETIME_MS = 2 * 60 * 1000;
 
 // Every colour that changes, as [light, dark]. Hex colours or "r, g, b" lists.
-// Text needs care: navy text going to cream while the page goes grey-white to
+// Text needs care: black text going to white while the page goes white to
 // black would meet the page at the same grey halfway and vanish. So text gets
 // [light, dark, darkest-before-the-flip, lightest-after-the-flip]: it deepens
 // while the page dims, flips to light at the halfway point (a quick 0.6 s
 // crossfade), then settles to its dark-mode colour. Readable the whole way.
 const FADE_COLOURS = {
-  '--bg':              ['#e9edf1', '#0b0907'],
-  '--surface':         ['#f6f8fa', '#16110d'],
-  '--surface-2':       ['#e0e8ef', '#1f1812'],
-  '--line':            ['#bcd6ea', '#4a2e18'],
-  '--accent':          ['#1497e0', '#ff7a1a'],
-  '--accent-light':    ['#0a7cc0', '#ffa552'],
-  '--text':            ['#0c2238', '#f5ebe0', '#000000', '#ffffff'],
-  '--muted':           ['#4b6378', '#a8927e', '#0c2238', '#efe3d6'],
-  '--rivet-hi':        ['#d3e3ef', '#6b4426'],
-  '--rivet-lo':        ['#9cc4e0', '#3a2416'],
-  '--accent-rgb':      ['20, 151, 224', '255, 122, 26'],
-  '--accent-light-rgb':['86, 190, 245', '255, 165, 82'],
-  '--line-rgb':        ['188, 214, 234', '74, 46, 24'],
-  '--spot-core-rgb':   ['186, 230, 255', '255, 214, 170'],
-  '--spark-rgb':       ['56, 168, 235', '255, 165, 82'],
-  '--spark-glow-rgb':  ['20, 151, 224', '255, 110, 20'],
-  '--snow-rgb':        ['120, 175, 215', '255, 255, 255'],
-  // only used while fading (site.css section 36): bits that light mode draws without variables
-  '--fade-sky':        ['#d3e6f5', '#0b0907'],   // the glow at the top of the page
-  '--fade-on-accent':  ['#ffffff', '#0b0907', '#ffffff', '#0b0907'],   // text on blue/orange buttons
-  '--fade-ind-surface':['#f6f8fa', '#130f0b'],   // cards on the industrial page
+  '--bg':              ['#f3f1eb', '#171614'],
+  '--surface':         ['#eae7df', '#1f1e1b'],
+  '--surface-2':       ['#dedad0', '#2a2824'],
+  '--line':            ['#cfcabf', '#3a3732'],
+  '--text':            ['#1a1917', '#ece8df', '#000000', '#ffffff'],
+  '--muted':           ['#625e56', '#a39d92', '#1a1917', '#ece8df'],
+  '--accent-light':    ['#a8420a', '#ff9450', '#4a1c02', '#ffe0cc'],   // orange text
+  '--snow-rgb':        ['163, 157, 146', '255, 255, 255'],
 };
 
 const toRGB = v => v.startsWith('#')
@@ -719,7 +748,7 @@ function fadeStep() {
   });
   // phone browser bar follows the page colour
   const meta = $('meta[name="theme-color"]');
-  if (meta && !document.body.classList.contains('theme-guitar')) meta.content = root.style.getPropertyValue('--bg');
+  if (meta) meta.content = root.style.getPropertyValue('--bg');
   fadeApplying = true;
   document.dispatchEvent(new Event('themechange'));   // sparks and snow re-read their colours
   fadeApplying = false;
@@ -761,5 +790,5 @@ setupSecretInputs();
 setupLightFade();
 
 // A hello for anyone who opens the browser's developer tools
-console.log('%cengineered by chaos', 'color:#ff7a1a;font:700 16px monospace');
-console.log('%cLooking under the hood? Press ` to open the terminal. Type "help".', 'color:#a8927e;font:12px monospace');
+console.log('%cengineered by chaos', 'color:#f26a1b;font:700 16px monospace');
+console.log('%cLooking under the hood? Press ` to open the terminal. Type "help".', 'color:#8f897e;font:12px monospace');
