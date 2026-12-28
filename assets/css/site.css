@@ -24,6 +24,8 @@
   The design before this one is kept in _original/ (see README).
 */
 
+/* Both files are cut down from the full fonts (Latin letters and the symbols used here), but keep the
+   slashed zero, which the Google Fonts copies leave out. Arrows are part of the mono one. */
 @font-face {
   font-family: 'Archivo';
   src: url('../fonts/archivo-latin.woff2') format('woff2');
@@ -36,13 +38,6 @@
   src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
   font-weight: 100 800;
   font-display: swap;
-}
-@font-face {                       /* just → ← ★ (1 KB), so they look the same on every phone and computer */
-  font-family: 'JetBrains Mono';
-  src: url('../fonts/jetbrains-mono-symbols.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+2190, U+2192, U+2605;
 }
 /* Arial, stretched to Archivo's size, stands in while Archivo loads, so nothing jumps when it arrives */
 @font-face { font-family: 'Archivo Fallback'; src: local('Arial'), local('Liberation Sans'); size-adjust: 101%; ascent-override: 87%; descent-override: 21%; line-gap-override: 0%; }
@@ -810,7 +805,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .tb-cell:last-child { border-bottom: 0; }
 .tb-cell dt { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; color: var(--muted); margin-bottom: 6px; }
 .tb-cell dd { font-size: 1rem; }
-.tb-cell a:not(.brand) { display: inline-flex; align-items: center; min-height: 32px; overflow-wrap: anywhere; }
+.tb-cell a:not(.brand), .tb-drawn dd, .tb-sheet dd { display: inline-flex; align-items: center; min-height: 32px; overflow-wrap: anywhere; }
 .tb-cell a:not(.brand):hover { color: var(--accent-light); }
 .tb-next a { font-weight: 600; }
 .tb-next a::after { content: '→'; content: '→' / ''; font-family: var(--font-mono); margin-inline-start: 0.6em; color: var(--accent); }
@@ -833,11 +828,11 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .title-block .tb-cell { grid-column: auto; border-bottom: 0; border-inline-end: 1px solid var(--line); }
   .title-block .tb-cell:last-child { border-inline-end: 0; }
 }
-.copyright { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; max-width: none; margin-top: 20px; }
-@media (pointer: coarse) { .tb-cell a { min-height: 44px; } }
+.copyright { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; max-width: none; margin-top: 20px; text-wrap: balance; }
+@media (pointer: coarse) { .tb-cell a:not(.brand), .tb-drawn dd, .tb-sheet dd { min-height: 44px; } }
 
 .lost { min-height: 72vh; display: grid; align-content: start; padding-block: 64px; }
-.lost .code { max-width: none; font-family: var(--font-display); font-weight: 750; font-stretch: 120%; font-size: clamp(7rem, 30vw, 24rem); line-height: 0.78; letter-spacing: -0.07em; color: var(--text); margin-inline-start: -0.04em; }
+.lost .code { max-width: none; font-family: var(--font-display); font-weight: 750; font-stretch: 120%; font-size: clamp(7rem, 30vw, 24rem); line-height: 0.78; letter-spacing: -0.045em; color: var(--text); margin-inline-start: -0.04em; }
 .lost h1 { font-size: var(--t-h2); line-height: 1.1; letter-spacing: -0.025em; margin-block: clamp(28px, 4vw, 56px) 12px; }
 
 
@@ -1209,6 +1204,16 @@ html.theme-switching, html.theme-switching *:not(.tt-knob), html.theme-switching
     linear-gradient(rgba(0, 0, 0, 0) 5px, rgba(98, 94, 86, 0.7) 5px 6px, transparent 6px);   /* the wire */
   animation: fairy-twinkle 1.6s ease-in-out infinite alternate;
 }
+/* light mode: deeper colours, and the white bulbs get an edge, or they'd vanish on the page */
+html[data-theme="light"].season-xmas .site-header::after {
+  background:
+    radial-gradient(circle, #d62828 0 2.6px, rgba(214, 40, 40, 0.3) 3.2px, transparent 5px) 0 0 / 56px 12px repeat-x,
+    radial-gradient(circle, #1f9d55 0 2.6px, rgba(31, 157, 85, 0.3) 3.2px, transparent 5px) 14px 0 / 56px 12px repeat-x,
+    radial-gradient(circle, #e0a106 0 2.6px, rgba(224, 161, 6, 0.3) 3.2px, transparent 5px) 28px 0 / 56px 12px repeat-x,
+    radial-gradient(circle, #ffffff 0 2.4px, #8f897e 2.7px 3.3px, transparent 3.8px) 42px 0 / 56px 12px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0) 5px, rgba(98, 94, 86, 0.7) 5px 6px, transparent 6px);
+}
+html[data-theme="light"].season-xmas .brand-main::before { filter: drop-shadow(0 0 0.5px #625e56); }
 @keyframes fairy-twinkle { from { opacity: 0.55; filter: brightness(0.85); } to { opacity: 1; filter: brightness(1.25); } }
 
 /* The footer greeting */
@@ -1295,11 +1300,11 @@ html.theme-switching, html.theme-switching *:not(.tt-knob), html.theme-switching
   pointer-events: none;
   animation: sm-scan 3.6s linear infinite;
 }
-@keyframes sm-scan {
-  0%   { top: -2px; opacity: 0; }
+@keyframes sm-scan {                    /* moved with transform, so it costs nothing */
+  0%   { transform: translateY(-2px); opacity: 0; }
   4%   { opacity: 0.85; }
-  30%  { top: 100%; opacity: 0.85; }
-  33%, 100% { top: 100%; opacity: 0; }
+  30%  { transform: translateY(1.55em); opacity: 0.85; }
+  33%, 100% { transform: translateY(1.55em); opacity: 0; }
 }
 /* the blinking cursor */
 .sm-cursor {
@@ -1601,7 +1606,7 @@ html[data-theme="light"] .tt-sun { opacity: 0; }
 /* the prompt line shows the focus ring, since the bare input would look broken with one */
 .term-form:focus-within { outline: 2px solid var(--accent); outline-offset: -4px; }
 .term-close { min-width: 44px; min-height: 36px; }
-.term-launch { min-width: 44px; min-height: 44px; opacity: 0.8; }
+.term-launch { min-width: 44px; min-height: 44px; margin-block: -12px; opacity: 0.8; }      /* a full-size tap area that doesn't push the lines apart */
 
 /* while the page is falling apart, the headlines go back to the old typeface */
 .chaos-on main :is(h1, h2, h3) { font-family: var(--font-hero); font-synthesis: none; text-transform: uppercase; }
