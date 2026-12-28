@@ -828,7 +828,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .title-block .tb-cell { grid-column: auto; border-bottom: 0; border-inline-end: 1px solid var(--line); }
   .title-block .tb-cell:last-child { border-inline-end: 0; }
 }
-.copyright { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; max-width: none; margin-top: 20px; text-wrap: balance; }
+.copyright { font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; max-width: none; margin-top: 28px; text-wrap: balance; }
 @media (pointer: coarse) { .tb-cell a:not(.brand), .tb-drawn dd, .tb-sheet dd { min-height: 44px; } }
 
 .lost { min-height: 72vh; display: grid; align-content: start; padding-block: 64px; }
@@ -1221,7 +1221,7 @@ html[data-theme="light"].season-xmas .brand-main::before { filter: drop-shadow(0
   margin-top: 26px;
   color: var(--text);
 }
-.season-greeting + .copyright { margin-top: 8px; }
+.season-greeting:not([hidden]) + .copyright { margin-top: 12px; }
 
 
 /* ===================== 19. FEATURED BADGE EASTER EGG (projects page) ===================== */
